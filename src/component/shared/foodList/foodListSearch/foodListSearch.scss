@@ -1,0 +1,69 @@
+.foodListSearch {
+    padding: 0.5em;
+    background: var(--col-bg-up1);
+
+    .foodListSearchMain {
+        display: flex;
+
+        input, button {
+            background: var(--col-bg-up2);
+            border: 1px solid var(--col-bg-up3);
+            color: var(--col-text);
+            border-radius: 8px;
+            padding: 0.5em;
+        }
+
+        input {
+            width: 100%;
+            font-family: inherit;
+
+            border-right: none;
+            border-top-right-radius: 0;
+            border-bottom-right-radius: 0;
+        }
+
+        button {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+
+            border-left: none;
+            border-top-left-radius: 0;
+            border-bottom-left-radius: 0;
+        }
+    }
+
+    #foodListSearchOptionList {
+        display: flex;
+        flex-flow: column nowrap;
+
+        &[hidden] {
+            display: none;
+        }
+
+        button {
+            text-align: left;
+            background: var(--col-bg-up2);
+            border: none;
+            color: var(--col-text);
+            padding: 0.75em 1em;
+
+            &:not(:last-child) {
+                border-bottom: 1px solid var(--col-bg-up3);
+            }
+        }
+
+        .separator {
+            height: 3px;
+            background: var(--col-bg-up3);
+        }
+    }
+
+    #foodListSearchInputForm {
+        display: flex;
+
+        &[hidden] {
+            display: none;
+        }
+    }
+}

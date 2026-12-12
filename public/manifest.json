@@ -1,0 +1,13 @@
+{
+  "name": "Hypertrophy",
+  "icons": [
+    {
+      "src": "icon.svg",
+      "type": "image/svg+xml",
+      "sizes": "any"
+    }
+  ],
+  "start_url": "/",
+  "display": "standalone",
+  "id": "/hypertrophy/v1"
+}

@@ -1,0 +1,25 @@
+:root {
+  --col-bg: #101010;
+  --col-bg-up1: #131313;
+  --col-bg-up2: #161617;
+  --col-bg-up3: #191C1F;
+  --col-bg-down1: #080808;
+
+  --col-text: #D0D0D0;
+
+  --col-accent: #2682f4;
+}
+
+body {
+  margin: 0;
+  background-color: var(--col-bg);
+  color: var(--col-text);
+  font-family: "Play", sans-serif;
+
+  width: 100vw;
+  min-height: 100vh;
+}
+
+#app {
+  width: 100vw;
+}

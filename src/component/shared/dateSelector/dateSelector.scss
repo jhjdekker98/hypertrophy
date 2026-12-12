@@ -1,0 +1,29 @@
+.dateSelector {
+    display: flex;
+    justify-content: space-around;
+    padding: 1em 0.5em;
+    background: var(--col-bg-up1);
+
+
+    button {
+        background: var(--col-bg-up2);
+        border: 1px solid var(--col-bg-up3);
+        color: var(--col-text);
+        font-size: 1em;
+        border-radius: 50%;
+        width: 2em;
+        height: 2em;
+        font-weight: 400;
+
+        &.today {
+            background: var(--col-bg-up3);
+            color: color-mix(var(--col-bg-up3) 50%, var(--col-accent) 50%);
+            font-weight: 900;
+        }
+        &.selected {
+            background: color-mix(var(--col-bg-up3) 50%, var(--col-accent) 50%);
+            color: var(--col-accent);
+            font-weight: 900;
+        }
+    }
+}

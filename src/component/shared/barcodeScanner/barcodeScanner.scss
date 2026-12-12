@@ -1,0 +1,44 @@
+.barcodeScanner {
+    position: fixed;
+    top: 0; bottom: 0; left: 0; right: 0;
+    background: var(--col-bg);
+    display: flex;
+    flex-flow: column nowrap;
+    align-items: center;
+    gap: 1rem;
+
+    video {
+        width: 100%;
+        height: calc(100vh - 100px);
+        background: var(--col-bg-down1);
+        object-fit: contain;
+    }
+
+    .videoOverlay {
+        position: fixed;
+        top: 0; left: 0; right: 0;
+        bottom: 100px;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+
+        img {
+            width: 80%;
+        }
+    }
+
+    .cameraControls {
+        display: flex;
+        flex-flow: row nowrap;
+        align-items: center;
+        justify-content: center;
+
+        button {
+            font-size: 1em;
+
+            &.cameraButton img {
+                filter: invert(1);
+            }
+        }
+    }
+}

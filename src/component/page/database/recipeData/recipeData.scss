@@ -1,0 +1,104 @@
+.recipeData {
+    display: flex;
+    flex-flow: column nowrap;
+    gap: 1em;
+
+    .buttons {
+        display: flex;
+        flex-flow: row nowrap;
+        gap: 1em;
+
+        button {
+            background: var(--col-bg-up1);
+            color: var(--col-text);
+            border: 1px solid var(--col-bg-up2);
+            border-radius: 8px;
+            padding: 1em;
+            flex: 1 1 calc(100% / 3);
+
+            img {
+                width: 4em;
+            }
+
+            p {
+                margin: 0;
+                font-size: 1.25em;
+                font-weight: 900;
+            }
+
+            &:active {
+                background: var(--col-bg-up2);
+            }
+        }
+    }
+
+    .form {
+        display: flex;
+        flex-flow: column nowrap;
+        justify-content: space-between;
+        position: fixed;
+        top: 0;
+        left: 0;
+        right: 0;
+        bottom: 60px; /* TODO: Refer to actual navbar height instead of hardcoding value */
+        padding: 1em;
+        background: var(--col-bg-up1);
+        z-index: 1;
+        overflow-y: scroll;
+
+        &[hidden] {
+            display: none;
+        }
+
+        .formBody {
+            input#foodListTitle {
+                background: var(--col-bg-up2);
+                color: var(--col-text);
+                border: 1px solid var(--col-bg-up3);
+                border-radius: 8px;
+                width: 100%;
+                font-size: 1em;
+                font-weight: 900;
+                padding: 0.5em;
+            }
+
+            .servingOptions .servingOption input {
+                background: var(--col-bg-up2);
+                color: var(--col-text);
+                border: 1px solid var(--col-bg-up3);
+                border-radius: 8px;
+
+                position: relative;
+                padding: 0.25em 0.5em;
+                width: calc(100% - 1em - 2px);
+
+                &::-webkit-outer-spin-button, &::-webkit-inner-spin-button {
+                    -webkit-appearance: none;
+                    margin: 0;
+                }
+                &[type=number] {
+                    -moz-appearance: textfield;
+                }
+            }
+        }
+
+        .formButtons {
+            display: flex;
+            flex-flow: row nowrap;
+            gap: 1em;
+
+            button {
+                background: var(--col-bg-up2);
+                color: var(--col-text);
+                border: 1px solid var(--col-bg-up3);
+                border-radius: 8px;
+                width: 100%;
+                padding: 1em;
+
+                &[disabled] {
+                    opacity: 0.33;
+                }
+            }
+        }
+    }
+}

@@ -1,0 +1,50 @@
+.servingOptionEditor {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+    padding: 1rem 0;
+    border: 1px solid var(--col-bg-up3);
+    border-left: none;
+    border-right: none;
+
+    h3 {
+        margin: 0 0 .5em;
+    }
+
+    .servingOptions {
+        display: flex;
+        flex-direction: column;
+        gap: 0.5rem;
+
+        .servingOption {
+            display: flex;
+            gap: 0.5rem;
+            align-items: stretch;
+
+            input {
+                min-width: 0;
+                flex: 1;
+            }
+
+            button {
+                background: var(--col-bg-up1);
+                color: var(--col-text);
+                border: 1px solid var(--col-bg-up2);
+                border-radius: 8px;
+                padding: 0 0.75em;
+
+                &[disabled] {
+                    opacity: 0.33;
+                }
+            }
+        }
+    }
+
+    button.addServingOption {
+        background: var(--col-bg-up2);
+        color: var(--col-text);
+        border: 1px solid var(--col-bg-up3);
+        border-radius: 8px;
+        padding: 1em;
+    }
+}

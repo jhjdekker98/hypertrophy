@@ -1,0 +1,183 @@
+
+import './pageDiary.scss';
+import { Component } from "@slyce.dev/ridr";
+import PageDiaryTemplate from './pageDiary.html?raw';
+import { FoodList, type FoodListEntry } from "../../shared/foodList/foodList.ts";
+import { FoodRepository } from "../../../db/foodRepo.ts";
+import { RecipeRepository } from "../../../db/recipeRepo.ts";
+import { DiaryRepository } from "../../../db/diaryRepo.ts";
+import { DateSelector } from "../../shared/dateSelector/dateSelector.ts";
+import type { IFoodEntry } from "../../../../shared/dto/diary/foodEntry.ts";
+import type { IRecipeEntry } from "../../../../shared/dto/diary/recipeEntry.ts";
+
+export class PageDiary extends Component {
+    private static readonly MILLIS_PER_DAY = 86400000;
+
+    static template = <string>PageDiaryTemplate;
+
+    private today: string = new Date().toISOString().split("T")[0];
+    private foodList?: FoodList;
+
+    protected async onMount() {
+        const diaryEntries = await this.getFoodListEntiresByDate(this.today);
+
+        // Initialize date selector
+        const dateInput: DateSelector = new DateSelector(this.element!, this.today);
+        dateInput.onSetDate((date) => this.setDate(date));
+        dateInput.mount();
+
+        // Initialize and mount Food List for today
+        this.foodList = new FoodList(
+            this.element!,
+            diaryEntries,
+            "Food Log",
+            this.getDateStringFor(this.today)
+        );
+
+        this.foodList.toAddFood(async (food, servingOption, quantity) =>
+            DiaryRepository.createFoodEntry({
+                serving_option_id: servingOption.id,
+                quantity,
+                logged_at: dateInput.getDate()
+            })
+                .then(() => true)
+                .catch(() => false)
+        );
+
+        this.foodList.toAddRecipe(async (recipe, servingOption, quantity) =>
+            DiaryRepository.createRecipeEntry({
+                serving_option_id: servingOption.id,
+                quantity,
+                logged_at: dateInput.getDate()
+            })
+                .then(() => true)
+                .catch(() => false)
+        );
+
+        this.foodList.toUpdateEntry(async (entry, servingOption, quantity) =>
+            DiaryRepository.updateEntry(entry.type, entry.id!, {
+                serving_option_id: servingOption.id,
+                quantity
+            })
+                .then(() => true)
+                .catch(() => false)
+        );
+
+        this.foodList.toDeleteEntry(async (entry) =>
+            DiaryRepository.deleteEntry(entry.type, entry.id!)
+                .then(() => true)
+                .catch(() => false)
+        );
+
+        this.foodList.mount();
+    }
+
+    private async getFoodListEntiresByDate(date: string): Promise<FoodListEntry[]> {
+        const diaryEntries = await DiaryRepository.getByDate(date);
+
+        // Fetch all referenced foods in one request
+        const foodIds = [
+            ...new Set(
+                diaryEntries
+                    .filter((entry): entry is IFoodEntry => entry.type === 'food')
+                    .map(entry => entry.food_id)
+            )
+        ];
+
+        const foods = await FoodRepository.getByIds(foodIds);
+        const foodsById = new Map(foods.map(food => [food.id, food]));
+
+        // Fetch each distinct recipe once
+        const recipeIds = [
+            ...new Set(
+                diaryEntries
+                    .filter((entry): entry is IRecipeEntry => entry.type === 'recipe')
+                    .map(entry => entry.recipe_id)
+            )
+        ];
+
+        const recipes = await Promise.all(
+            recipeIds.map(id => RecipeRepository.getById(id))
+        );
+
+        const recipesById = new Map(recipes.map(recipe => [recipe.id, recipe]));
+
+        // Combine diary entries with their parent definitions
+        return diaryEntries.map(diaryEntry => {
+            if (diaryEntry.type === 'food') {
+                const food = foodsById.get(diaryEntry.food_id);
+
+                if (!food) {
+                    throw new Error(`Food ${diaryEntry.food_id} not found`);
+                }
+
+                const servingOption = food.serving_options.find(
+                    option => option.id === diaryEntry.serving_option_id
+                );
+
+                if (!servingOption) {
+                    throw new Error(
+                        `Serving option ${diaryEntry.serving_option_id} not found for food ${food.id}`
+                    );
+                }
+
+                return {
+                    id: diaryEntry.id,
+                    type: 'food' as const,
+                    entry: food,
+                    quantity: diaryEntry.quantity,
+                    servingOption,
+                    servingOptions: food.serving_options
+                };
+            }
+
+            const recipe = recipesById.get(diaryEntry.recipe_id);
+
+            if (!recipe) {
+                throw new Error(`Recipe ${diaryEntry.recipe_id} not found`);
+            }
+
+            const servingOption = recipe.serving_options.find(
+                option => option.id === diaryEntry.serving_option_id
+            );
+
+            if (!servingOption) {
+                throw new Error(
+                    `Serving option ${diaryEntry.serving_option_id} not found for recipe ${recipe.id}`
+                );
+            }
+
+            return {
+                id: diaryEntry.id,
+                type: 'recipe' as const,
+                entry: recipe,
+                quantity: diaryEntry.quantity,
+                servingOption,
+                servingOptions: recipe.serving_options
+            };
+        });
+    }
+
+    private async setDate(date: string): Promise<void> {
+        const diaryEntries = await this.getFoodListEntiresByDate(date);
+
+        this.foodList?.setSubtitle(this.getDateStringFor(date));
+        this.foodList?.setEntries(diaryEntries);
+    }
+
+    private getDateStringFor(date: string): string {
+        const timeDiff = new Date(date).getTime() - new Date(this.today).getTime();
+        const daysDiff = timeDiff / PageDiary.MILLIS_PER_DAY;
+
+        switch (daysDiff) {
+            case -1:
+                return "Yesterday";
+            case 0:
+                return "Today";
+            case 1:
+                return "Tomorrow";
+            default:
+                return date;
+        }
+    }
+}

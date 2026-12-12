@@ -1,0 +1,49 @@
+.paginatedTable {
+    width: 100%;
+    overflow-x: scroll;
+
+    table {
+        width: 100%;
+        border-collapse: collapse;
+
+        th, td {
+            padding: 8px;
+            text-align: left;
+            border-bottom: 1px solid var(--col-bg-up3);
+        }
+
+        /* Only for development purposes, basically useless in mobile app */
+        tr.clickable {
+            cursor: pointer;
+            &:hover {
+                background-color: rgba(128, 128, 128, 0.15);
+            }
+        }
+    }
+
+    .pagination {
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        gap: 8px;
+        margin-top: 16px;
+
+        .pages {
+            display: flex;
+            gap: 4px;
+        }
+
+        button {
+            cursor: pointer;
+            padding: 6px 10px;
+            background: var(--col-bg-up1);
+            border: 1px solid var(--col-bg-up2);
+            color: var(--col-text);
+
+            &:disabled {
+                cursor: default;
+                opacity: 0.5;
+            }
+        }
+    }
+}
