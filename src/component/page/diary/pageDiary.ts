@@ -9,6 +9,7 @@ import { DiaryRepository } from "../../../db/diaryRepo.ts";
 import { DateSelector } from "../../shared/dateSelector/dateSelector.ts";
 import type { IFoodEntry } from "../../../../shared/dto/diary/foodEntry.ts";
 import type { IRecipeEntry } from "../../../../shared/dto/diary/recipeEntry.ts";
+import {MealRepository} from "../../../db/mealRepo.ts";
 
 export class PageDiary extends Component {
     private static readonly MILLIS_PER_DAY = 86400000;
@@ -16,64 +17,77 @@ export class PageDiary extends Component {
     static template = <string>PageDiaryTemplate;
 
     private today: string = new Date().toISOString().split("T")[0];
-    private foodList?: FoodList;
+    private header?: HTMLDivElement;
+    private foodLists: Map<number, FoodList> = new Map<number, FoodList>();
 
     protected async onMount() {
-        const diaryEntries = await this.getFoodListEntiresByDate(this.today);
-
         // Initialize date selector
         const dateInput: DateSelector = new DateSelector(this.element!, this.today);
         dateInput.onSetDate((date) => this.setDate(date));
-        dateInput.mount();
+        await dateInput.mount();
 
-        // Initialize and mount Food List for today
-        this.foodList = new FoodList(
-            this.element!,
-            diaryEntries,
-            "Food Log",
-            this.getDateStringFor(this.today)
-        );
+        // Initialize header
+        this.header = this.element!.querySelector("div.diaryHeader")!;
+        this.header.textContent = this.getDateStringFor(this.today);
+        // Move header to bottom of parentElement so dateInput appears above
+        this.header.parentElement?.appendChild(this.header);
 
-        this.foodList.toAddFood(async (food, servingOption, quantity) =>
-            DiaryRepository.createFoodEntry({
-                serving_option_id: servingOption.id,
-                quantity,
-                logged_at: dateInput.getDate()
-            })
-                .then(() => true)
-                .catch(() => false)
-        );
+        // Initialize and mount Food Lists for today
+        const meals = await MealRepository.getAll();
+        for (const meal of meals) {
+            const diaryEntries = await this.getFoodListEntries(this.today, meal.id);
+            const foodList = new FoodList(
+                this.element!,
+                diaryEntries,
+                meal,
+                meal.name,
+                ""
+            );
 
-        this.foodList.toAddRecipe(async (recipe, servingOption, quantity) =>
-            DiaryRepository.createRecipeEntry({
-                serving_option_id: servingOption.id,
-                quantity,
-                logged_at: dateInput.getDate()
-            })
-                .then(() => true)
-                .catch(() => false)
-        );
+            foodList.toAddFood(async (food, servingOption, quantity, meal_id) =>
+                DiaryRepository.createFoodEntry({
+                    serving_option_id: servingOption.id,
+                    meal_id,
+                    quantity,
+                    logged_at: dateInput.getDate()
+                })
+                    .then(() => true)
+                    .catch(() => false)
+            );
 
-        this.foodList.toUpdateEntry(async (entry, servingOption, quantity) =>
-            DiaryRepository.updateEntry(entry.type, entry.id!, {
-                serving_option_id: servingOption.id,
-                quantity
-            })
-                .then(() => true)
-                .catch(() => false)
-        );
+            foodList.toAddRecipe(async (recipe, servingOption, quantity, meal_id) =>
+                DiaryRepository.createRecipeEntry({
+                    serving_option_id: servingOption.id,
+                    meal_id,
+                    quantity,
+                    logged_at: dateInput.getDate()
+                })
+                    .then(() => true)
+                    .catch(() => false)
+            );
 
-        this.foodList.toDeleteEntry(async (entry) =>
-            DiaryRepository.deleteEntry(entry.type, entry.id!)
-                .then(() => true)
-                .catch(() => false)
-        );
+            foodList.toUpdateEntry(async (entry, servingOption, quantity) =>
+                DiaryRepository.updateEntry(entry.type, entry.id!, {
+                    serving_option_id: servingOption.id,
+                    quantity
+                })
+                    .then(() => true)
+                    .catch(() => false)
+            );
 
-        this.foodList.mount();
+            foodList.toDeleteEntry(async (entry) =>
+                DiaryRepository.deleteEntry(entry.type, entry.id!)
+                    .then(() => true)
+                    .catch(() => false)
+            );
+
+            this.foodLists.set(meal.id, foodList);
+            foodList.mount();
+        }
     }
 
-    private async getFoodListEntiresByDate(date: string): Promise<FoodListEntry[]> {
-        const diaryEntries = await DiaryRepository.getByDate(date);
+    private async getFoodListEntries(date: string, mealId: number): Promise<FoodListEntry[]> {
+        const diaryEntries = await DiaryRepository.getByDate(date, mealId);
 
         // Fetch all referenced foods in one request
         const foodIds = [
@@ -159,10 +173,12 @@ export class PageDiary extends Component {
     }
 
     private async setDate(date: string): Promise<void> {
-        const diaryEntries = await this.getFoodListEntiresByDate(date);
+        this.header!.textContent = this.getDateStringFor(date);
 
-        this.foodList?.setSubtitle(this.getDateStringFor(date));
-        this.foodList?.setEntries(diaryEntries);
+        for (const [mealId, foodList] of this.foodLists.entries()) {
+            const diaryEntries = await this.getFoodListEntries(date, mealId);
+            foodList.setEntries(diaryEntries);
+        }
     }
 
     private getDateStringFor(date: string): string {

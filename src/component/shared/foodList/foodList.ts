@@ -10,6 +10,7 @@ import type { IServingOption } from "../../../../shared/dto/servingOption.ts";
 import {FoodListInput} from "./foodListInput/foodListInput.ts";
 import {NumberUtil} from "../../../util/numberUtil.ts";
 import type {ServingOptionInput} from "../../../dto/servingOption.ts";
+import type {IMeal} from "../../../../shared/dto/diary/meal.ts";
 
 export interface FoodListEntry {
     id?: number;
@@ -33,11 +34,11 @@ export class FoodList extends Component {
     private input?: FoodListSearch;
     private editInput?: FoodListInput;
 
-    private _onAddFood: (food: Food, servingOption: IServingOption, quantity: number) => void = () => {};
-    private _onAddRecipe: (recipe: Recipe, servingOption: IServingOption, quantity: number) => void = () => {};
+    private _onAddFood: (food: Food, servingOption: IServingOption, quantity: number, mealId: number) => void = () => {};
+    private _onAddRecipe: (recipe: Recipe, servingOption: IServingOption, quantity: number, mealId: number) => void = () => {};
 
-    private _toAddFood: (food: Food, servingOption: IServingOption, quantity: number) => boolean | Promise<boolean> = () => true;
-    private _toAddRecipe: (recipe: Recipe, servingOption: IServingOption, quantity: number) => boolean | Promise<boolean> = () => true;
+    private _toAddFood: (food: Food, servingOption: IServingOption, quantity: number, mealId: number) => boolean | Promise<boolean> = () => true;
+    private _toAddRecipe: (recipe: Recipe, servingOption: IServingOption, quantity: number, mealId: number) => boolean | Promise<boolean> = () => true;
 
     private _toUpdateEntry: (entry: FoodListEntry, servingOption: IServingOption, quantity: number) => boolean | Promise<boolean> = () => true;
     private _toDeleteEntry: (entry: FoodListEntry) => boolean | Promise<boolean> = () => true;
@@ -45,6 +46,7 @@ export class FoodList extends Component {
     constructor(
         parent: HTMLElement,
         private readonly entries: FoodListEntry[] = [],
+        private readonly meal?: IMeal,
         private heading: string = "Food Log",
         private subtitle: string = "Today",
         private readonly allowFoods = true,
@@ -53,19 +55,19 @@ export class FoodList extends Component {
         super(parent);
     }
 
-    public onAddFood(callback: (food: Food, servingOption: IServingOption, quantity: number) => void): void {
+    public onAddFood(callback: (food: Food, servingOption: IServingOption, quantity: number, mealId: number) => void): void {
         this._onAddFood = callback;
     }
 
-    public onAddRecipe(callback: (recipe: Recipe, servingOption: IServingOption, quantity: number) => void): void {
+    public onAddRecipe(callback: (recipe: Recipe, servingOption: IServingOption, quantity: number, mealId: number) => void): void {
         this._onAddRecipe = callback;
     }
 
-    public toAddFood(callback: (food: Food, servingOption: IServingOption, quantity: number) => boolean | Promise<boolean>): void {
+    public toAddFood(callback: (food: Food, servingOption: IServingOption, quantity: number, mealId: number) => boolean | Promise<boolean>): void {
         this._toAddFood = callback;
     }
 
-    public toAddRecipe(callback: (recipe: Recipe, servingOption: IServingOption, quantity: number) => boolean | Promise<boolean>): void {
+    public toAddRecipe(callback: (recipe: Recipe, servingOption: IServingOption, quantity: number, mealId: number) => boolean | Promise<boolean>): void {
         this._toAddRecipe = callback;
     }
 
@@ -105,9 +107,9 @@ export class FoodList extends Component {
         this.input = new FoodListSearch(this.element!, this.allowFoods, this.allowRecipes);
 
         this.input.onAddFood(async (food, servingOption, quantity) => {
-            if (!(await this._toAddFood(food, servingOption, quantity))) return;
+            if (!(await this._toAddFood(food, servingOption, quantity, this.mealId))) return;
 
-            this._onAddFood(food, servingOption, quantity);
+            this._onAddFood(food, servingOption, quantity, this.mealId);
 
             this.entries.push({
                 type: 'food',
@@ -122,9 +124,9 @@ export class FoodList extends Component {
         });
 
         this.input.onAddRecipe(async (recipe, servingOption, quantity) => {
-            if (!(await this._toAddRecipe(recipe, servingOption, quantity))) return;
+            if (!(await this._toAddRecipe(recipe, servingOption, quantity, this.mealId))) return;
 
-            this._onAddRecipe(recipe, servingOption, quantity);
+            this._onAddRecipe(recipe, servingOption, quantity, this.mealId);
 
             this.entries.push({
                 type: 'recipe',
@@ -278,5 +280,9 @@ export class FoodList extends Component {
             return unit + "es";
         }
         return unit + "s";
+    }
+
+    private get mealId(): number {
+        return this.meal?.id ?? -1;
     }
 }
