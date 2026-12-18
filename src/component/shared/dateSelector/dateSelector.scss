@@ -16,13 +16,13 @@
         font-weight: 400;
 
         &.today {
-            background: var(--col-bg-up3);
+            background: color-mix(var(--col-bg-up3) 90%, var(--col-accent) 10%);
             color: color-mix(var(--col-bg-up3) 50%, var(--col-accent) 50%);
             font-weight: 900;
         }
         &.selected {
-            background: color-mix(var(--col-bg-up3) 50%, var(--col-accent) 50%);
-            color: var(--col-accent);
+            background: color-mix(var(--col-bg-up3) 25%, var(--col-accent) 75%);
+            color: var(--col-accent-up1);
             font-weight: 900;
         }
     }

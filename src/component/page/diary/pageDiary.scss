@@ -3,9 +3,12 @@
 
     .diaryHeader {
         background: var(--col-bg-up1);
-        font-size: 1.5em;
-        text-align: center;
         padding: 0 0 0.5em;
+
+        .foodListHeader {
+            border: none;
+            padding: 0.5em 1em;
+        }
     }
 
     .foodList {

@@ -1,0 +1,25 @@
+.foodListHeader {
+    background: var(--col-bg-up1);
+    border-bottom: 2px solid var(--col-bg-up3);
+    padding: 0.5em;
+    display: flex;
+    justify-content: space-between;
+
+    div {
+        display: flex;
+        flex-flow: column nowrap;
+
+        &:last-child {
+            align-items: flex-end;
+        }
+    }
+
+    h2 {
+        margin: 0;
+    }
+
+    span {
+        font-size: 1em;
+        opacity: 0.75;
+    }
+}

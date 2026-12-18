@@ -10,6 +10,7 @@ import { DateSelector } from "../../shared/dateSelector/dateSelector.ts";
 import type { IFoodEntry } from "../../../../shared/dto/diary/foodEntry.ts";
 import type { IRecipeEntry } from "../../../../shared/dto/diary/recipeEntry.ts";
 import {MealRepository} from "../../../db/mealRepo.ts";
+import {FoodListHeader} from "../../shared/foodList/foodListHeader/foodListHeader.ts";
 
 export class PageDiary extends Component {
     private static readonly MILLIS_PER_DAY = 86400000;
@@ -17,20 +18,20 @@ export class PageDiary extends Component {
     static template = <string>PageDiaryTemplate;
 
     private today: string = new Date().toISOString().split("T")[0];
-    private header?: HTMLDivElement;
+    private header?: FoodListHeader;
     private foodLists: Map<number, FoodList> = new Map<number, FoodList>();
 
     protected async onMount() {
+        const headerSlot = this.element!.querySelector<HTMLDivElement>("div.diaryHeader")!;
+
         // Initialize date selector
-        const dateInput: DateSelector = new DateSelector(this.element!, this.today);
+        const dateInput: DateSelector = new DateSelector(headerSlot, this.today);
         dateInput.onSetDate((date) => this.setDate(date));
         await dateInput.mount();
 
         // Initialize header
-        this.header = this.element!.querySelector("div.diaryHeader")!;
-        this.header.textContent = this.getDateStringFor(this.today);
-        // Move header to bottom of parentElement so dateInput appears above
-        this.header.parentElement?.appendChild(this.header);
+        this.header = new FoodListHeader(headerSlot, [], this.getDateStringFor(this.today), "");
+        this.header.mount();
 
         // Initialize and mount Food Lists for today
         const meals = await MealRepository.getAll();
@@ -43,6 +44,8 @@ export class PageDiary extends Component {
                 meal.name,
                 ""
             );
+
+            foodList.onChange(() => this.updateHeader());
 
             foodList.toAddFood(async (food, servingOption, quantity, meal_id) =>
                 DiaryRepository.createFoodEntry({
@@ -84,6 +87,8 @@ export class PageDiary extends Component {
             this.foodLists.set(meal.id, foodList);
             foodList.mount();
         }
+
+        this.updateHeader();
     }
 
     private async getFoodListEntries(date: string, mealId: number): Promise<FoodListEntry[]> {
@@ -173,12 +178,20 @@ export class PageDiary extends Component {
     }
 
     private async setDate(date: string): Promise<void> {
-        this.header!.textContent = this.getDateStringFor(date);
+        this.header?.setHeading(this.getDateStringFor(date));
 
         for (const [mealId, foodList] of this.foodLists.entries()) {
             const diaryEntries = await this.getFoodListEntries(date, mealId);
             foodList.setEntries(diaryEntries);
         }
+    }
+
+    private updateHeader() {
+        const allEntries: FoodListEntry[] = [];
+        for (const foodList of this.foodLists.values()) {
+            allEntries.push(...foodList.getEntries());
+        }
+        this.header?.setEntries(allEntries);
     }
 
     private getDateStringFor(date: string): string {
