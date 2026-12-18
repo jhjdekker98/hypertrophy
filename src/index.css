@@ -9,6 +9,10 @@
 
   --col-accent: #CC872D;
   --col-accent-up1: #E8AB5A;
+
+  --col-text-accent: var(--col-bg-up3);
+
+  --transform-white-2-text-accent: invert(93%) sepia(4%) saturate(2064%) hue-rotate(169deg) brightness(101%) contrast(91%);
 }
 
 body {
