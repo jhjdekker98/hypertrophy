@@ -1,0 +1,37 @@
+.mealData {
+    display: flex;
+    flex-flow: column nowrap;
+    align-items: flex-start;
+    gap: 1em;
+
+    .meals {
+        display: flex;
+        flex-flow: column nowrap;
+        gap: 0.25em;
+        width: 100%;
+    }
+
+    button#addMeal {
+        background: var(--col-accent);
+        color: var(--col-text-accent);
+        border: 1px solid var(--col-text-accent);
+        border-radius: 8px;
+        padding: 0.5em 0.75em;
+
+        display: flex;
+        align-items: center;
+        font-weight: 900;
+
+        img {
+            filter: var(--transform-white-2-text-accent);
+        }
+
+        &[hidden] {
+            display: none;
+        }
+    }
+
+    #addMealInput {
+        width: calc(100% - 2em);
+    }
+}

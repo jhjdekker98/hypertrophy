@@ -1,4 +1,25 @@
 .pageDatabase {
     margin: 0;
-    padding: 0;
+    padding: 1em;
+
+    .tabs {
+        display: flex;
+        gap: 0.5em;
+
+        button {
+            padding: 1em;
+            background: var(--col-bg-up1);
+            color: var(--col-text);
+            border: none;
+            border-radius: 8px;
+            font-weight: 900;
+
+            &.active {
+                background: var(--col-accent);
+                color: var(--col-text-accent);
+            }
+        }
+
+        margin-bottom: 1em;
+    }
 }

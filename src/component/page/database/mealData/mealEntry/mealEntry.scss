@@ -1,0 +1,57 @@
+.mealEntry {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 0.75em 1em;
+    background: var(--col-bg-up1);
+    border-radius: 8px;
+    border: 1px solid var(--col-bg-up2);
+
+    h4 {
+        margin: 0;
+    }
+
+    span {
+        color: color-mix(var(--col-text) 50%, transparent 50%);
+        display: none;
+    }
+
+    input {
+        flex: 1 1 100%;
+        background: var(--col-bg-up2);
+        border: 1px solid var(--col-bg-up3);
+        border-radius: 8px;
+        color: var(--col-text);
+        padding: 0.75em 1em;
+    }
+
+    .end {
+        flex: 0 0 auto;
+        display: flex;
+        justify-content: flex-end;
+        align-items: center;
+        gap: 1em;
+    }
+
+    .buttons {
+        button {
+            cursor: pointer;
+            padding: 6px 10px;
+            background: var(--col-bg-up2);
+            border: 1px solid var(--col-bg-up3);
+            border-radius: 8px;
+            color: var(--col-text);
+
+            img {
+                height: 1.5em;
+            }
+        }
+    }
+
+    &[disabled] {
+        opacity: 0.5;
+        span {
+            display: inline-block;
+        }
+    }
+}

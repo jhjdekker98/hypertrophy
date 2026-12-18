@@ -3,7 +3,7 @@
     left: 0;
     right: 0;
     bottom: 0;
-    height: 60px;
+    height: var(--navbar-height);
     z-index: 999;
 
     background-color: var(--col-bg-up1);
@@ -15,32 +15,34 @@
     .button {
         width: 50px;
         height: 50px;
-        border-radius: 50%;
+        border-radius: 8px;
         background-color: var(--col-bg-up1);
         display: flex;
+        flex-flow: column nowrap;
         justify-content: center;
         align-items: center;
 
-        &:active {
-            background-color: var(--col-bg-up2);
+        &:nth-child(3) {
+            border-radius: 50%;
         }
 
         &#buttonHome {
             width: 70px;
-            height: 60px;
+            height: var(--navbar-height);
             margin-top: -10px;
             padding-top: 5px;
             border-top: 1px solid var(--col-bg-up3);
         }
 
         img {
-            width: 50px;
-            height: 50px;
+            width: 40px;
+            height: 40px;
             opacity: 0.5;
         }
 
         &.active img {
             opacity: 1;
+            filter: var(--transform-white-2-accent);
         }
     }
 }

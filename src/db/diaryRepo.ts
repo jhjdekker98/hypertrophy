@@ -6,8 +6,13 @@ import type {IUpdateDiaryEntry} from "../../shared/dto/diary/updateDiaryEntry.ts
 const PATH = '/api/diary';
 
 export class DiaryRepository {
-    public static async getByDate(date: string): Promise<IDiaryEntry[]> {
-        const path = `${PATH}?date=${encodeURIComponent(date)}`;
+    public static async getByDate(date: string, meal_id?: number): Promise<IDiaryEntry[]> {
+        const params = new URLSearchParams({date});
+        if (meal_id !== undefined) {
+            params.set('meal_id', meal_id.toString());
+        }
+
+        const path = `${PATH}?${params.toString()}`;
 
         const response = await fetch(path, {
             cache: 'no-store'
