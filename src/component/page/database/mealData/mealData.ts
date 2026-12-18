@@ -8,16 +8,13 @@ import {Meal} from "../../../../dto/meal.ts";
 export class MealData extends Component {
     static template = <string>MealDataTemplate;
 
+    private buttonAddMeal?: HTMLButtonElement;
+
     protected async onMount() {
         await this.refreshMeals();
 
-        const mealInput = new MealEntry(this.element!, Meal.empty());
-        await mealInput.mount();
-        mealInput.onSubmit((name: string) => {
-            MealRepository.create(name);
-            this.refreshMeals();
-            mealInput.unmount();
-        });
+        this.buttonAddMeal = this.element!.querySelector<HTMLButtonElement>("button#addMeal")!;
+        this.buttonAddMeal.addEventListener("click", () => this.showMealInput());
     }
 
     private async refreshMeals() {
@@ -28,5 +25,22 @@ export class MealData extends Component {
             const e = new MealEntry(mealsParent, meal);
             await e.mount();
         }
+    }
+
+    private async showMealInput() {
+        if (this.element!.querySelector("#addMealInput")) {
+            return;
+        }
+        this.buttonAddMeal!.hidden = true;
+
+        const mealInput = new MealEntry(this.element!, Meal.empty());
+        await mealInput.mount();
+        mealInput.element!.id = "addMealInput";
+        mealInput.onSubmit((name: string) => {
+            MealRepository.create(name);
+            this.refreshMeals();
+            mealInput.unmount();
+            this.buttonAddMeal!.hidden = false;
+        });
     }
 }

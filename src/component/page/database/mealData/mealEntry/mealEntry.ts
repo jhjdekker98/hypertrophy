@@ -37,7 +37,7 @@ export class MealEntry extends Component {
     }
 
     protected onMount() {
-        this.headingText = this.element!.querySelector("h3")!;
+        this.headingText = this.element!.querySelector("h4")!;
 
         this.headingText.textContent = this.meal.name;
         if (this.meal.archived) {
