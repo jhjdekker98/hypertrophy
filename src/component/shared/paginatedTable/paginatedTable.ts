@@ -6,6 +6,7 @@ import type {Page} from "../../../../shared/dto/page.ts";
 export interface TableColumn<T> {
     key: keyof T;
     label?: string;
+    subtitle?: keyof T;
 }
 
 export type PageProvider<T> = (
@@ -115,15 +116,18 @@ export class PaginatedTable<T extends object> extends Component {
         tableHead.appendChild(headerRow);
 
         // Render data
-        // Render data
         for (const item of page.data) {
             const row = document.createElement('tr');
 
             for (const column of columns) {
                 const cell = document.createElement('td');
                 const value = item[column.key];
+                const subtitle = column.subtitle ? String(item[column.subtitle]) : null;
 
                 cell.textContent = value == null ? '' : String(value);
+                if (subtitle) {
+                    cell.insertAdjacentHTML("beforeend", `<span class="subtitle">${subtitle}</span>`);
+                }
                 row.appendChild(cell);
             }
 

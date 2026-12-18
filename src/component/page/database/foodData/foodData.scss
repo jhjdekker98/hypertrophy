@@ -47,6 +47,17 @@
         }
     }
 
+    .paginatedTable table {
+        td:nth-child(2) {
+            color: var(--col-accent);
+            font-weight: 900;
+        }
+
+        th:not(:first-child), td:not(:first-child) {
+            text-align: right;
+        }
+    }
+
     .form {
         display: flex;
         flex-flow: column nowrap;
