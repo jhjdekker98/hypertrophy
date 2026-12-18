@@ -11,10 +11,10 @@ CREATE TABLE meals (
 -- Explicit IDs keep the predefined meal IDs stable.
 INSERT INTO meals (id, name, archived)
 VALUES
-    (0, 'Snacks', FALSE),
-    (1, 'Breakfast', FALSE),
-    (2, 'Lunch', FALSE),
-    (3, 'Dinner', FALSE);
+    (0, 'Breakfast', FALSE),
+    (1, 'Lunch', FALSE),
+    (2, 'Dinner', FALSE),
+    (3, 'Snacks', FALSE);
 
 
 -- ==========================================
@@ -56,7 +56,7 @@ CREATE TABLE recipe_entries_new (
 
 
 -- Copy all existing entries into the replacement tables.
--- Existing entries are assigned to Snacks (meal ID 0).
+-- Existing entries are assigned to Snacks (meal ID 3).
 
 INSERT INTO food_entries_new (
     id,
@@ -68,7 +68,7 @@ INSERT INTO food_entries_new (
 SELECT
     id,
     serving_option_id,
-    0,
+    3,
     logged_at,
     quantity
 FROM food_entries;
@@ -83,7 +83,7 @@ INSERT INTO recipe_entries_new (
 SELECT
     id,
     serving_option_id,
-    0,
+    3,
     logged_at,
     quantity
 FROM recipe_entries;
