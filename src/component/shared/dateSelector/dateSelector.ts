@@ -29,18 +29,32 @@ export class DateSelector extends Component {
 
     protected onMount() {
         this.styleButtons(true);
+
+        const buttonWeekBack = this.element!.querySelector<HTMLButtonElement>("button#weekButtonBack")!;
+        buttonWeekBack.onclick = () => {
+            const selectedDate = new Date(this.selected);
+            const refDate = new Date(selectedDate.getTime() - DateSelector.MILLIS_PER_DAY * 7);
+            this.setDate(this.toDateString(refDate), true);
+        }
+
+        const buttonWeekForward = this.element!.querySelector<HTMLButtonElement>("button#weekButtonForward")!;
+        buttonWeekForward.onclick = () => {
+            const selectedDate = new Date(this.selected);
+            const refDate = new Date(selectedDate.getTime() + DateSelector.MILLIS_PER_DAY * 7);
+            this.setDate(this.toDateString(refDate), true);
+        }
     }
 
     private styleButtons(addEventListener: boolean = false) {
-        const todayDate = new Date(this.today);
-        const buttons = Array.from(this.element!.querySelectorAll<HTMLButtonElement>("button"));
-        const todayIndex = todayDate.getDay();
+        const refDate = new Date(this.selected);
+        const buttons = Array.from(this.element!.querySelectorAll<HTMLButtonElement>("button.dateButton"));
+        const refIndex = refDate.getDay();
 
         for (let i = 0; i < 7; i++) {
-            const buttonDate = new Date(todayDate.getTime() + DateSelector.MILLIS_PER_DAY * (i - todayIndex));
+            const buttonDate = new Date(refDate.getTime() + DateSelector.MILLIS_PER_DAY * (i - refIndex));
             buttons[i].textContent = buttonDate.getDate().toString();
 
-            const buttonDateString = buttonDate.toISOString().split("T")[0];
+            const buttonDateString = this.toDateString(buttonDate);
 
             if (buttonDateString == this.selected) {
                 buttons[i].classList.add("selected");
@@ -49,17 +63,24 @@ export class DateSelector extends Component {
             }
             if (buttonDateString == this.today) {
                 buttons[i].classList.add("today");
+            } else {
+                buttons[i].classList.remove("today");
             }
 
             if (addEventListener) {
-                buttons[i].addEventListener("click", () => this.setDate(buttonDateString));
+                // Purposefully override previous onclick instead of adding a new 'click' event listener
+                buttons[i].onclick = () => this.setDate(buttonDateString);
             }
         }
     }
 
-    private setDate(date: string) {
+    private setDate(date: string, updateListeners: boolean = false) {
         this.selected = date;
         this._onSetDate(date);
-        this.styleButtons();
+        this.styleButtons(updateListeners);
+    }
+
+    private toDateString(date: Date): string {
+        return date.toISOString().split("T")[0];
     }
 }
