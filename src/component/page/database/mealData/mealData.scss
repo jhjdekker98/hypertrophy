@@ -1,0 +1,11 @@
+.mealData {
+    display: flex;
+    flex-flow: column nowrap;
+    gap: 1em;
+
+    .meals {
+        display: flex;
+        flex-flow: column nowrap;
+        gap: 0.25em;
+    }
+}

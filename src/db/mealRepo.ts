@@ -1,9 +1,10 @@
-import type { IMeal } from "../../shared/dto/diary/meal.ts";
+import {remove, update} from './repoUtils.ts';
+import {Meal} from "../dto/meal.ts";
 
 const PATH = '/api/meals';
 
 export class MealRepository {
-    public static async getAll(): Promise<IMeal[]> {
+    public static async getAll(): Promise<Meal[]> {
         const response = await fetch(PATH, {
             cache: 'no-store'
         });
@@ -14,7 +15,7 @@ export class MealRepository {
             );
         }
 
-        return await response.json() as IMeal[];
+        return await response.json() as Meal[];
     }
 
     public static async create(name: string): Promise<{ id: number }> {
@@ -35,37 +36,11 @@ export class MealRepository {
         return await response.json() as { id: number };
     }
 
-    public static async update(id: number, meal: Partial<Omit<IMeal, 'id'>>): Promise<IMeal> {
-        const path = `${PATH}/${id}`;
-
-        const response = await fetch(path, {
-            method: 'PUT',
-            headers: {
-                'Content-Type': 'application/json'
-            },
-            body: JSON.stringify(meal)
-        });
-
-        if (!response.ok) {
-            throw new Error(
-                `Could not update meal: ${await response.text()}`
-            );
-        }
-
-        return await response.json() as IMeal;
+    public static async update(id: number, meal: Partial<Omit<Meal, 'id'>>): Promise<void> {
+        return update(PATH, id, meal);
     }
 
     public static async delete(id: number): Promise<void> {
-        const path = `${PATH}/${id}`;
-
-        const response = await fetch(path, {
-            method: 'DELETE'
-        });
-
-        if (!response.ok) {
-            throw new Error(
-                `Could not delete meal: ${await response.text()}`
-            );
-        }
+        return remove(PATH, id);
     }
 }

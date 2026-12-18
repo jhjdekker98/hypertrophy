@@ -1,9 +1,8 @@
 import { Recipe } from '../dto/recipe.ts';
-import {create, update, type RepositoryInput, remove} from './repoUtils.ts';
+import {create, update, remove} from './repoUtils.ts';
 import type {ICreateRecipe, IRecipe, IUpdateRecipe} from "../../shared/dto/recipe.ts";
 import {FoodRepository} from "./foodRepo.ts";
 import type {Page} from "../../shared/dto/page.ts";
-import type {ServingOptionInput} from "../dto/servingOption.ts";
 
 const PATH = '/api/recipe';
 
