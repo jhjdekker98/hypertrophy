@@ -10,6 +10,8 @@ import type { IServingOption } from "../../../../shared/dto/servingOption.ts";
 import {FoodListInput} from "./foodListInput/foodListInput.ts";
 import {NumberUtil} from "../../../util/numberUtil.ts";
 import type {ServingOptionInput} from "../../../dto/servingOption.ts";
+import type {IMeal} from "../../../../shared/dto/diary/meal.ts";
+import {FoodListHeader} from "./foodListHeader/foodListHeader.ts";
 
 export interface FoodListEntry {
     id?: number;
@@ -23,49 +25,49 @@ export interface FoodListEntry {
 export class FoodList extends Component {
     static template = <string>FoodListTemplate;
 
-    private titleText?: HTMLHeadingElement;
-    private subtitleText?: HTMLHeadingElement;
-    private kcalText?: HTMLHeadingElement;
-    private macrosText?: HTMLSpanElement;
+    private foodListHeader?: FoodListHeader;
     private formBody?: HTMLDivElement;
     private editBody?: HTMLDivElement;
 
     private input?: FoodListSearch;
     private editInput?: FoodListInput;
 
-    private _onAddFood: (food: Food, servingOption: IServingOption, quantity: number) => void = () => {};
-    private _onAddRecipe: (recipe: Recipe, servingOption: IServingOption, quantity: number) => void = () => {};
+    private _onAddFood: (food: Food, servingOption: IServingOption, quantity: number, mealId: number) => void = () => {};
+    private _onAddRecipe: (recipe: Recipe, servingOption: IServingOption, quantity: number, mealId: number) => void = () => {};
 
-    private _toAddFood: (food: Food, servingOption: IServingOption, quantity: number) => boolean | Promise<boolean> = () => true;
-    private _toAddRecipe: (recipe: Recipe, servingOption: IServingOption, quantity: number) => boolean | Promise<boolean> = () => true;
+    private _toAddFood: (food: Food, servingOption: IServingOption, quantity: number, mealId: number) => boolean | Promise<boolean> = () => true;
+    private _toAddRecipe: (recipe: Recipe, servingOption: IServingOption, quantity: number, mealId: number) => boolean | Promise<boolean> = () => true;
 
     private _toUpdateEntry: (entry: FoodListEntry, servingOption: IServingOption, quantity: number) => boolean | Promise<boolean> = () => true;
     private _toDeleteEntry: (entry: FoodListEntry) => boolean | Promise<boolean> = () => true;
 
+    private _onChange: () => void = () => {};
+
     constructor(
         parent: HTMLElement,
         private readonly entries: FoodListEntry[] = [],
-        private heading: string = "Food Log",
-        private subtitle: string = "Today",
+        private readonly meal?: IMeal,
+        private readonly heading: string = "Food Log",
+        private readonly subtitle: string = "Today",
         private readonly allowFoods = true,
         private readonly allowRecipes = true
     ) {
         super(parent);
     }
 
-    public onAddFood(callback: (food: Food, servingOption: IServingOption, quantity: number) => void): void {
+    public onAddFood(callback: (food: Food, servingOption: IServingOption, quantity: number, mealId: number) => void): void {
         this._onAddFood = callback;
     }
 
-    public onAddRecipe(callback: (recipe: Recipe, servingOption: IServingOption, quantity: number) => void): void {
+    public onAddRecipe(callback: (recipe: Recipe, servingOption: IServingOption, quantity: number, mealId: number) => void): void {
         this._onAddRecipe = callback;
     }
 
-    public toAddFood(callback: (food: Food, servingOption: IServingOption, quantity: number) => boolean | Promise<boolean>): void {
+    public toAddFood(callback: (food: Food, servingOption: IServingOption, quantity: number, mealId: number) => boolean | Promise<boolean>): void {
         this._toAddFood = callback;
     }
 
-    public toAddRecipe(callback: (recipe: Recipe, servingOption: IServingOption, quantity: number) => boolean | Promise<boolean>): void {
+    public toAddRecipe(callback: (recipe: Recipe, servingOption: IServingOption, quantity: number, mealId: number) => boolean | Promise<boolean>): void {
         this._toAddRecipe = callback;
     }
 
@@ -77,14 +79,8 @@ export class FoodList extends Component {
         this._toDeleteEntry = callback;
     }
 
-    public setHeading(heading: string) {
-        this.heading = heading;
-        this.updateHeaderTexts();
-    }
-
-    public setSubtitle(subtitle: string) {
-        this.subtitle = subtitle;
-        this.updateHeaderTexts();
+    public onChange(callback: () => void): void {
+        this._onChange = callback;
     }
 
     public setEntries(entries: FoodListEntry[]) {
@@ -93,8 +89,9 @@ export class FoodList extends Component {
         this.entries.length = 0;
         this.entries.push(...entries);
 
-        this.updateHeaderTexts();
+        this.foodListHeader?.setEntries(this.entries);
         this.updateBody();
+        this._onChange();
     }
 
     public getEntries(): FoodListEntry[] {
@@ -105,9 +102,9 @@ export class FoodList extends Component {
         this.input = new FoodListSearch(this.element!, this.allowFoods, this.allowRecipes);
 
         this.input.onAddFood(async (food, servingOption, quantity) => {
-            if (!(await this._toAddFood(food, servingOption, quantity))) return;
+            if (!(await this._toAddFood(food, servingOption, quantity, this.mealId))) return;
 
-            this._onAddFood(food, servingOption, quantity);
+            this._onAddFood(food, servingOption, quantity, this.mealId);
 
             this.entries.push({
                 type: 'food',
@@ -117,14 +114,15 @@ export class FoodList extends Component {
                 servingOptions: food.serving_options
             });
 
-            this.updateHeaderTexts();
+            this.foodListHeader?.update();
             this.updateBody();
+            this._onChange();
         });
 
         this.input.onAddRecipe(async (recipe, servingOption, quantity) => {
-            if (!(await this._toAddRecipe(recipe, servingOption, quantity))) return;
+            if (!(await this._toAddRecipe(recipe, servingOption, quantity, this.mealId))) return;
 
-            this._onAddRecipe(recipe, servingOption, quantity);
+            this._onAddRecipe(recipe, servingOption, quantity, this.mealId);
 
             this.entries.push({
                 type: 'recipe',
@@ -134,22 +132,18 @@ export class FoodList extends Component {
                 servingOptions: recipe.serving_options
             });
 
-            this.updateHeaderTexts();
+            this.foodListHeader?.update();
             this.updateBody();
+            this._onChange();
         });
 
-        this.titleText = this.element!.querySelector("#foodListTitle")!;
-        this.subtitleText = this.element!.querySelector("#foodListSubtitle")!;
-        this.kcalText = this.element!.querySelector("#foodListKcal")!;
-        this.macrosText = this.element!.querySelector("#foodListMacros")!;
+        const headerSlot = this.element!.querySelector<HTMLDivElement>(".foodListHead")!;
+        this.foodListHeader = new FoodListHeader(headerSlot, this.entries, this.heading, this.subtitle);
         this.formBody = this.element!.querySelector(".foodListBody")!;
         this.editBody = this.element!.querySelector(".foodListEditBody")!;
 
-        this.titleText.textContent = this.heading;
-        this.subtitleText.textContent = this.subtitle;
-
-        this.updateHeaderTexts();
         this.updateBody();
+        this.foodListHeader.mount();
         this.input.mount();
     }
 
@@ -159,25 +153,6 @@ export class FoodList extends Component {
         nutrition.multiply(entry.servingOption.default_servings_per_option);
 
         return nutrition.multiply(entry.quantity);
-    }
-
-    private updateHeaderTexts() {
-        this.titleText!.textContent = this.heading;
-        this.subtitleText!.textContent = this.subtitle;
-
-        const totals: NutritionInfo = NutritionInfo.empty();
-
-        this.entries.forEach(entry => {
-            totals.add(this.getEntryNutrition(entry));
-        });
-
-        const roundKcal = NumberUtil.setPrecision(totals.calories, 0);
-        const roundCarbs = NumberUtil.setPrecision(totals.carbohydrates, 0);
-        const roundFat = NumberUtil.setPrecision(totals.fat, 0);
-        const roundProtein = NumberUtil.setPrecision(totals.protein, 0);
-
-        this.kcalText!.textContent = `${roundKcal}kcal`;
-        this.macrosText!.textContent = `C ${roundCarbs}g F ${roundFat}g P ${roundProtein}g`;
     }
 
     private updateBody() {
@@ -227,8 +202,9 @@ export class FoodList extends Component {
             entry.quantity = quantity;
 
             this.closeEditForm();
-            this.updateHeaderTexts();
+            this.foodListHeader?.update();
             this.updateBody();
+            this._onChange();
         });
 
         this.editInput.onDelete(async () => {
@@ -240,8 +216,9 @@ export class FoodList extends Component {
             }
 
             this.closeEditForm();
-            this.updateHeaderTexts();
+            this.foodListHeader?.update();
             this.updateBody();
+            this._onChange();
         });
 
         this.editInput.mount();
@@ -278,5 +255,9 @@ export class FoodList extends Component {
             return unit + "es";
         }
         return unit + "s";
+    }
+
+    private get mealId(): number {
+        return this.meal?.id ?? -1;
     }
 }

@@ -5,29 +5,44 @@
 
     .buttons {
         display: flex;
-        flex-flow: row nowrap;
-        gap: 1em;
+        gap:0.51em;
 
         button {
             background: var(--col-bg-up1);
             color: var(--col-text);
             border: 1px solid var(--col-bg-up2);
             border-radius: 8px;
-            padding: 1em;
-            flex: 1 1 calc(100% / 3);
+            padding: 0.5em 0.75em;
+            flex: 0 1 auto;
+            display: flex;
+            align-items: center;
+            gap: 1em;
 
             img {
-                width: 4em;
+                width: 2em;
             }
 
             p {
                 margin: 0;
-                font-size: 1.25em;
+                font-size: 1em;
                 font-weight: 900;
             }
 
             &:active {
                 background: var(--col-bg-up2);
+            }
+
+            &:first-child {
+                background: var(--col-accent);
+                color: var(--col-text-accent);
+
+                img {
+                    filter: var(--transform-white-2-text-accent);
+                }
+
+                &:active {
+                    background: var(--col-accent-up1);
+                }
             }
         }
     }
@@ -40,7 +55,7 @@
         top: 0;
         left: 0;
         right: 0;
-        bottom: 60px; /* TODO: Refer to actual navbar height instead of hardcoding value */
+        bottom: var(--navbar-height);
         padding: 1em;
         background: var(--col-bg-up1);
         z-index: 1;

@@ -37,6 +37,7 @@ export class RecipeData extends Component {
         const recipeTitle = base.name ?? "New Recipe";
         const foodList = new FoodList(this.recipeFormBody!,
             this.mapIngredientsToFoodListEntries(base.ingredients),
+            undefined,
             recipeTitle,
             "",
             true,
@@ -65,7 +66,7 @@ export class RecipeData extends Component {
 
         const recipeName = foodList.element!.querySelector<HTMLInputElement>("input#foodListTitle")!;
         recipeName.addEventListener("change", () => this.recipeForm!.setAttribute("dirty", ""));
-        foodList.onAddFood((_food, _servingOption, _quantity) => this.recipeForm!.setAttribute("dirty", ""));
+        foodList.onAddFood(() => this.recipeForm!.setAttribute("dirty", ""));
 
         this.servingOptionEditor = new ServingOptionEditor(this.recipeFormBody!, servingOptions);
         await this.servingOptionEditor.mount();

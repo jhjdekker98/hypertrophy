@@ -17,6 +17,7 @@ const FOOD_ENTRY_QUERY = `
         entry.id,
         'food' AS type,
         entry.serving_option_id,
+        entry.meal_id,
         entry.logged_at,
         entry.quantity,
         option.option_number AS serving_option_number,
@@ -89,6 +90,7 @@ const RECIPE_ENTRY_QUERY = `
         entry.id,
         'recipe' AS type,
         entry.serving_option_id,
+        entry.meal_id,
         entry.logged_at,
         entry.quantity,
         option.option_number AS serving_option_number,
@@ -179,6 +181,17 @@ function getRecipeEntry(id: number): IRecipeEntry | undefined {
 
 router.get('/', (req, res) => {
     const date = String(req.query.date ?? '');
+    const mealIdParam = req.query.meal_id;
+    let meal_id: number | null = null;
+    if (mealIdParam !== undefined) {
+        if (typeof mealIdParam !== 'string' ||
+            !/^\d+$/.test(mealIdParam) ||
+            !Number.isSafeInteger(Number(mealIdParam))) {
+            res.status(400).json({ error: 'Invalid meal ID.' });
+            return;
+        }
+    }
+    meal_id = Number(mealIdParam);
 
     // Validate YYYY-MM-DD and reject invalid calendar dates.
     if (
@@ -196,14 +209,16 @@ router.get('/', (req, res) => {
         ${FOOD_ENTRY_QUERY}
         WHERE entry.logged_at >= @date
           AND entry.logged_at < date(@date, '+1 day')
-    `).all({ date }) as IFoodEntry[];
+          AND (@meal_id IS NULL OR entry.meal_id = @meal_id)
+    `).all({ date, meal_id }) as IFoodEntry[];
 
     const recipeEntries = db.prepare(`
         ${RECIPE_ENTRY_QUERY}
         WHERE entry.logged_at >= @date
           AND entry.logged_at < date(@date, '+1 day')
+          AND (@meal_id IS NULL OR entry.meal_id = @meal_id)
         GROUP BY entry.id, option.id, recipe.id
-    `).all({ date }) as IRecipeEntry[];
+    `).all({ date, meal_id }) as IRecipeEntry[];
 
     const entries: IDiaryEntry[] = [
         ...foodEntries,
@@ -221,6 +236,7 @@ router.get('/', (req, res) => {
 
 router.post('/food', (req, res) => {
     const body = req.body as Partial<ICreateFoodEntry> | undefined;
+    const meal_id = body?.meal_id;
 
     const serving_option_id = body?.serving_option_id;
     const quantity = body?.quantity;
@@ -234,6 +250,9 @@ router.post('/food', (req, res) => {
         typeof quantity !== 'number' ||
         !Number.isFinite(quantity) ||
         quantity <= 0 ||
+        typeof meal_id !== 'number' ||
+        !Number.isSafeInteger(meal_id) ||
+        meal_id < 0 ||
         (logged_at !== undefined && typeof logged_at !== 'string')
     ) {
         res.status(400).json({ error: 'Invalid food entry data.' });
@@ -254,6 +273,17 @@ router.post('/food', (req, res) => {
         return;
     }
 
+    const meal = db.prepare(`
+        SELECT id
+        FROM meals
+        WHERE id = @meal_id
+    `).get({ meal_id });
+
+    if (!meal) {
+        res.status(404).json({ error: 'Meal not found.' });
+        return;
+    }
+
     // Check whether this food has already been logged on this date.
     // Different serving options of the same food count as duplicates.
     const duplicate = db.prepare(`
@@ -265,9 +295,11 @@ router.post('/food', (req, res) => {
           AND date(entry.logged_at) = date(
               COALESCE(@logged_at, CURRENT_TIMESTAMP)
           )
+          AND entry.meal_id = @meal_id 
     `).get({
         food_id: servingOption.food_id,
-        logged_at: logged_at ?? null
+        logged_at: logged_at ?? null,
+        meal_id
     });
 
     if (duplicate) {
@@ -281,16 +313,19 @@ router.post('/food', (req, res) => {
     const result = db.prepare(`
         INSERT INTO food_entries (
             serving_option_id,
+            meal_id,
             logged_at,
             quantity
         )
         VALUES (
             @serving_option_id,
+            @meal_id,
             COALESCE(@logged_at, CURRENT_TIMESTAMP),
             @quantity
         )
     `).run({
         serving_option_id,
+        meal_id,
         logged_at: logged_at ?? null,
         quantity
     });
@@ -307,6 +342,7 @@ router.post('/food', (req, res) => {
 
 router.post('/recipe', (req, res) => {
     const body = req.body as Partial<ICreateRecipeEntry> | undefined;
+    const meal_id = body?.meal_id;
 
     const serving_option_id = body?.serving_option_id;
     const quantity = body?.quantity;
@@ -320,6 +356,9 @@ router.post('/recipe', (req, res) => {
         typeof quantity !== 'number' ||
         !Number.isFinite(quantity) ||
         quantity <= 0 ||
+        typeof meal_id !== 'number' ||
+        !Number.isSafeInteger(meal_id) ||
+        meal_id < 0 ||
         (logged_at !== undefined && typeof logged_at !== 'string')
     ) {
         res.status(400).json({ error: 'Invalid recipe entry data.' });
@@ -340,6 +379,17 @@ router.post('/recipe', (req, res) => {
         return;
     }
 
+    const meal = db.prepare(`
+        SELECT id
+        FROM meals
+        WHERE id = @meal_id
+    `).get({ meal_id });
+
+    if (!meal) {
+        res.status(404).json({ error: 'Meal not found.' });
+        return;
+    }
+
     // Check whether this recipe has already been logged on this date.
     // Different serving options of the same recipe count as duplicates.
     const duplicate = db.prepare(`
@@ -351,9 +401,11 @@ router.post('/recipe', (req, res) => {
           AND date(entry.logged_at) = date(
               COALESCE(@logged_at, CURRENT_TIMESTAMP)
           )
+          AND entry.meal_id = @meal_id
     `).get({
         recipe_id: servingOption.recipe_id,
-        logged_at: logged_at ?? null
+        logged_at: logged_at ?? null,
+        meal_id
     });
 
     if (duplicate) {
@@ -366,16 +418,19 @@ router.post('/recipe', (req, res) => {
     const result = db.prepare(`
         INSERT INTO recipe_entries (
             serving_option_id,
+            meal_id,
             logged_at,
             quantity
         )
         VALUES (
             @serving_option_id,
+            @meal_id,
             COALESCE(@logged_at, CURRENT_TIMESTAMP),
             @quantity
         )
     `).run({
         serving_option_id,
+        meal_id,
         logged_at: logged_at ?? null,
         quantity
     });

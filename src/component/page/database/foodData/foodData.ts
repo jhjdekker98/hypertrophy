@@ -29,8 +29,7 @@ export class FoodData extends Component {
         this.element!.querySelector("button#createFood")?.addEventListener("click", () => this.createOrEditFood());
 
         this.foodTable = new PaginatedTable<Food>(this.element!, FoodRepository.getPage, [
-            { key: 'brand', label: 'Brand' },
-            { key: 'description', label: 'Description' },
+            { key: 'description', label: 'Name', subtitle: 'brand' },
             { key: 'calories', label: 'Cal' },
             { key: 'protein', label: 'P' },
             { key: 'carbohydrates', label: 'C' },

@@ -1,4 +1,6 @@
 :root {
+  --navbar-height: 60px;
+
   --col-bg: #101010;
   --col-bg-up1: #131313;
   --col-bg-up2: #161617;
@@ -7,7 +9,16 @@
 
   --col-text: #D0D0D0;
 
-  --col-accent: #2682f4;
+  --col-accent: #CC872D;
+  --col-accent-up1: #E8AB5A;
+
+  --col-text-accent: var(--col-bg-up3);
+
+  /* Generated with https://codepen.io/sosuke/pen/Pjoqqp */
+  /* #FFFFFF -> #CC872D */
+  --transform-white-2-accent: invert(34%) sepia(63%) saturate(660%) hue-rotate(340deg) brightness(85%) contrast(85%);
+  /* #FFFFFF -> #191C1F */
+  --transform-white-2-text-accent: invert(93%) sepia(4%) saturate(2064%) hue-rotate(169deg) brightness(101%) contrast(91%);
 }
 
 body {

@@ -1,0 +1,25 @@
+.pageDiary {
+    background: var(--col-bg);
+
+    .diaryHeader {
+        background: var(--col-bg-up1);
+        padding: 0 0 0.5em;
+
+        .foodListHeader {
+            border: none;
+            padding: 0.5em 1em;
+        }
+    }
+
+    .foodList {
+        margin: 1em;
+        background: var(--col-bg-up1);
+        padding: 0.5em;
+        font-size: 0.9em;
+        border-radius: 8px;
+
+        h2 {
+            font-size: 1.33em;
+        }
+    }
+}

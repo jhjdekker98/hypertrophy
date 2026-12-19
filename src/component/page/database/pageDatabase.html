@@ -1,7 +1,20 @@
 <div class="pageDatabase">
-    <h2>Food</h2>
-    <food-data></food-data>
-    <h2>Recipes</h2>
-    <recipe-data></recipe-data>
-    <h2>Workouts</h2>
+    <div class="tabs">
+        <button id="btnFood" class="active">Food</button>
+        <button id="btnRecipes">Recipes</button>
+        <button id="btnMeals">Meals</button>
+        <button id="btnWorkouts">Workouts</button>
+    </div>
+    <div class="tab tabFood">
+        <food-data></food-data>
+    </div>
+    <div class="tab tabRecipes" hidden>
+        <recipe-data></recipe-data>
+    </div>
+    <div class="tab tabMeals" hidden>
+        <meal-data></meal-data>
+    </div>
+    <div class="tab tabWorkouts" hidden>
+        <h2>Workouts</h2>
+    </div>
 </div>
