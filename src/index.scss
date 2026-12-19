@@ -34,3 +34,41 @@ body {
 #app {
   width: 100vw;
 }
+
+button.button {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 1em;
+    padding: 0.5em 0.75em;
+    background: var(--col-bg-up1);
+    color: var(--col-text);
+    border: none;
+    border-radius: 8px;
+    font-weight: 900;
+
+    &.primary {
+        background: var(--col-accent);
+        color: var(--col-text-accent);
+
+        img {
+            filter: var(--transform-white-2-text-accent);
+        }
+    }
+
+    &.p-big {
+        padding: 1em;
+    }
+
+    &[hidden] {
+        display: none;
+    }
+
+    &[disabled] {
+        opacity: 0.33;
+    }
+
+    img {
+        width: 2em;
+    }
+}

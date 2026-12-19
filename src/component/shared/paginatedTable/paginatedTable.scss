@@ -47,18 +47,5 @@
             display: flex;
             gap: 4px;
         }
-
-        button {
-            cursor: pointer;
-            padding: 6px 10px;
-            background: var(--col-bg-up1);
-            border: 1px solid var(--col-bg-up2);
-            color: var(--col-text);
-
-            &:disabled {
-                cursor: default;
-                opacity: 0.5;
-            }
-        }
     }
 }

@@ -34,13 +34,10 @@
     }
 
     .buttons {
+        display: flex;
+
         button {
-            cursor: pointer;
-            padding: 6px 10px;
             background: var(--col-bg-up2);
-            border: 1px solid var(--col-bg-up3);
-            border-radius: 8px;
-            color: var(--col-text);
 
             img {
                 height: 1.5em;
@@ -50,6 +47,7 @@
 
     &[disabled] {
         opacity: 0.5;
+
         span {
             display: inline-block;
         }

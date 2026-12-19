@@ -34,6 +34,7 @@ export class DynamicForm<T> extends Component {
         }
 
         const submitButton = document.createElement('button');
+        submitButton.classList.add("button", "primary", "p-big");
         submitButton.type = 'submit';
         submitButton.textContent = 'Submit';
 
@@ -63,6 +64,7 @@ export class DynamicForm<T> extends Component {
 
 
         const cancelButton = document.createElement('button');
+        cancelButton.classList.add("button", "p-big");
         cancelButton.type = 'button';
         cancelButton.textContent = 'Cancel';
         cancelButton.addEventListener("click", () => {
@@ -73,6 +75,7 @@ export class DynamicForm<T> extends Component {
 
 
         const removeButton = document.createElement("button");
+        removeButton.classList.add("button", "p-big");
         removeButton.type = 'button';
         removeButton.textContent = "Remove";
         if (this.onRemove) {
