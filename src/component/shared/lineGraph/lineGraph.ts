@@ -17,8 +17,18 @@ export class LineGraph extends Component {
 
     protected async onMount() {
         Chart.register(...registerables);
+
         const canvasBg = this.element!.querySelector<HTMLCanvasElement>("#graphBg")!;
         const canvasFg = this.element!.querySelector<HTMLCanvasElement>("#graphFg")!;
+
+        const options = {
+            animation: false,
+            interaction: {
+                mode: 'index',
+                intersect: false,
+            },
+            spanGaps: true
+        };
 
         new Chart(canvasBg, {
             type: "line",
@@ -31,14 +41,8 @@ export class LineGraph extends Component {
                     borderColor: 'transparent'
                 }]
             },
-            options: {
-                animation: false,
-                scales: {
-                    y: {
-                        beginAtZero: true
-                    }
-                }
-            }
+            // @ts-ignore
+            options
         });
 
         new Chart(canvasFg, {
@@ -52,18 +56,10 @@ export class LineGraph extends Component {
                     pointBorderColor: CssUtil.getPropertyValue('--col-accent'),
                 }]
             },
-            options: {
-                animation: false,
-                interaction: {
-                    mode: 'index',
-                    intersect: false,
-                },
-                scales: {
-                    y: {
-                        beginAtZero: true
-                    }
-                }
-            }
+            // @ts-ignore
+            options
         });
+
+        this.element!.style.height = `${Math.ceil(canvasBg.getBoundingClientRect().height)}px`;
     }
 }

@@ -1,0 +1,27 @@
+.pageProgress {
+    display: flex;
+    flex-flow: column nowrap;
+    gap: 1em;
+
+    .periodSelector {
+        display: flex;
+        gap: 0.5rem;
+        background: var(--col-bg-up1);
+        padding: 1em;
+
+        button {
+            &:not(.primary) {
+                background: var(--col-bg-up2);
+            }
+        }
+    }
+
+    #bfGraph {
+        padding: 0 1em;
+    }
+
+    .actions {
+        display: flex;
+        justify-content: center;
+    }
+}
