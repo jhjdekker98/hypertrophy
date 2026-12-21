@@ -51,11 +51,12 @@ export class PageProgress extends Component {
             this.element!,
             measurementFormSchema,
             (data) => {
-                MeasurementsRepository.create(data);
+                MeasurementsRepository.create(data).then(() => bodyDataForm.unmount());
             }
         );
 
         this.element!.querySelector(".actions button")!.addEventListener("click", async () => {
+            if (bodyDataForm.element !== null) return;
             await bodyDataForm.unmount();
             await bodyDataForm.mount();
         });
