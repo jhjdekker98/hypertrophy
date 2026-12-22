@@ -27,22 +27,6 @@ export class ProgressTable extends Component {
         await this.appendNewTableRows();
 
         this.editEntryOverlay = this.element!.querySelector(".editEntryOverlay")!;
-        this.editEntryForm = new DynamicForm(
-            this.editEntryOverlay!,
-            measurementFormSchema,
-            async (data) => {
-                const promise = (data.id == -1) ?
-                    MeasurementsRepository.create(data) :
-                    MeasurementsRepository.update(data.id!, data);
-                await promise;
-                this.updateTableRow(data);
-                this.editEntryOverlay!.hidden = true;
-            },
-            () => { this.editEntryOverlay!.hidden = true; },
-            () => {
-                console.warn("remove");
-                this.editEntryOverlay!.hidden = true;
-            });
 
         this.prevOnScroll = window.onscroll;
         window.onscroll = async () => await this.lazyLoadMoreTableRows();
@@ -87,9 +71,28 @@ export class ProgressTable extends Component {
         row.appendChild(cellCircumferences);
 
         row.addEventListener("click", async () => {
-            if (!this.editEntryOverlay || !this.editEntryForm) return;
+            if (!this.editEntryOverlay) return;
 
-            await this.editEntryForm.unmount();
+            await this.editEntryForm?.unmount();
+            this.editEntryForm = new DynamicForm(
+                this.editEntryOverlay!,
+                measurementFormSchema,
+                async (data) => {
+                    if (data.id == -1) {
+                        const newId = await MeasurementsRepository.create(data);
+                        this.updateTableRow({...data, id: newId});
+                    } else {
+                        await MeasurementsRepository.update(data.id!, data);
+                        this.updateTableRow(data);
+                    }
+                    this.editEntryOverlay!.hidden = true;
+                },
+                () => { this.editEntryOverlay!.hidden = true; },
+                async () => {
+                    await MeasurementsRepository.delete(measurements.id);
+                    this.updateTableRow({ id: measurements.id, measured_at: measurements.measured_at });
+                    this.editEntryOverlay!.hidden = true;
+                });
             this.editEntryOverlay.hidden = false;
             await this.editEntryForm.mount();
             this.editEntryForm.fill(measurements);

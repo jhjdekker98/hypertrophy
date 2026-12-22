@@ -30,6 +30,9 @@ export class PageProgress extends Component {
             this.table?.mount().then(() => {
                 const ths = this.table!.element!.querySelectorAll<HTMLElement>(".progressTable table th");
                 ths.forEach(th => th.style.top = Math.ceil(tabsParent.clientHeight) + "px");
+
+                const overlay = this.table!.element!.querySelector<HTMLDivElement>(".editEntryOverlay")!;
+                overlay.style.top = Math.ceil(tabsParent.clientHeight) + "px";
             });
         });
 

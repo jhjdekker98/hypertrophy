@@ -16,7 +16,7 @@ export class DynamicForm<T> extends Component {
         private readonly schema: FormSchema<T>,
         private readonly onSubmit: (data: Partial<T>) => void | Promise<void>,
         private readonly onCancel?: () => void,
-        private readonly onRemove?: () => void
+        private readonly onRemove?: () => void | Promise<void>
     ) {
         super(parent);
     }

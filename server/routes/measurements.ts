@@ -235,9 +235,27 @@ router.put('/:id', (req, res) => {
 /**
  * Deletes a measurement.
  */
-// TODO: Implement
-// router.delete('/:id', (req, res) => {
-// });
+router.delete('/:id', (req, res) => {
+    const id = Number(req.params.id);
+
+    // Validate request.
+    if (!Number.isSafeInteger(id) || id < 0) {
+        res.status(400).json({ error: 'Invalid measurements ID.' });
+        return;
+    }
+
+    const result = db.prepare(`
+        DELETE FROM body_measurements
+        WHERE id = @id
+    `).run({ id });
+
+    if (result.changes === 0) {
+        res.status(404).json({ error: `Measurements with id ${id} not found.` });
+        return;
+    }
+
+    res.status(204).send();
+});
 
 function validateReqBody(body: Partial<Omit<IMeasurements, 'id'>> | undefined): IMeasurements | { error: string } {
     const measuredAt = body?.measured_at ?? DateUtil.toDateString();
