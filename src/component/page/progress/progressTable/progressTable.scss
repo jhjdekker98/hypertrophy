@@ -1,0 +1,32 @@
+.progressTable {
+    table {
+        width: 100%;
+        position: relative;
+        border-collapse: collapse;
+
+        th, td {
+            padding: 0.5em;
+        }
+
+        th {
+            background: var(--col-bg-up1);
+            position: sticky;
+            top: 0;
+            box-shadow: 0 2px 2px -1px color-mix(var(--col-text) 10%, transparent 90%);
+        }
+
+        td {
+            border-top: 1px solid var(--col-bg-up2);
+        }
+    }
+
+    .editEntryOverlay {
+        position: fixed;
+        top: 0;
+        left: 0;
+        bottom: 0;
+        right: 0;
+        background: var(--col-bg-up1);
+        overscroll-behavior: none; /* prevent scrolling hidden elements behind */
+    }
+}

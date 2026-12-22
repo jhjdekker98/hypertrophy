@@ -1,0 +1,111 @@
+import './progressTable.scss';
+import { Component } from "@slyce.dev/ridr";
+import PageProgressTemplate from './progressTable.html?raw';
+import {DateUtil} from "../../../../../shared/util/dateUtil.ts";
+import {DynamicForm} from "../../../shared/dynamicForm/dynamicForm.ts";
+import {measurementFormSchema, Measurements} from "../../../../dto/measurements.ts";
+import {MeasurementsRepository} from "../../../../db/measurementsRepo.ts";
+
+export class ProgressTable extends Component {
+    private static readonly MS_PER_DAY = 86400000;
+    private static readonly MS_PER_WEEK = ProgressTable.MS_PER_DAY * 7;
+
+    static template = <string>PageProgressTemplate;
+
+    private periodStart: Date = new Date();
+    private tableBody?: HTMLElement;
+    private tableEnd?: HTMLTableRowElement;
+    private editEntryOverlay?: HTMLDivElement;
+    private editEntryForm?: DynamicForm<Measurements>;
+    private prevOnScroll?: any;
+
+    protected async onMount() {
+        this.tableBody = this.element!.querySelector("table tbody")!;
+        this.tableEnd = this.element!.querySelector("#tableEnd")!;
+        await this.appendNewTableRows();
+
+        this.editEntryOverlay = this.element!.querySelector(".editEntryOverlay")!;
+        this.editEntryForm = new DynamicForm(
+            this.editEntryOverlay!,
+            measurementFormSchema,
+            (data) => {
+                console.warn(data);
+                this.editEntryOverlay!.hidden = true;
+            },
+            () => { this.editEntryOverlay!.hidden = true; },
+            () => {
+                console.warn("remove");
+                this.editEntryOverlay!.hidden = true;
+            });
+
+        this.prevOnScroll = window.onscroll;
+        window.onscroll = async () => await this.lazyLoadMoreTableRows();
+    }
+
+    protected onUnmount() {
+        window.onscroll = this.prevOnScroll;
+    }
+
+    private async lazyLoadMoreTableRows(): Promise<void> {
+        if (!this.tableEnd || !this.isElementInView(this.tableEnd)) return;
+        await this.appendNewTableRows();
+    }
+
+    private async appendNewTableRows(): Promise<void> {
+        const tmpEnd = DateUtil.toDateString(this.periodStart);
+        this.periodStart = DateUtil.add(this.periodStart, -ProgressTable.MS_PER_WEEK);
+        (await MeasurementsRepository.getDuring(DateUtil.toDateString(this.periodStart), tmpEnd))
+            .reverse()
+            .forEach(m => this.appendTableRow(m));
+
+        await this.lazyLoadMoreTableRows();
+    }
+
+    private appendTableRow(measurements: Measurements): void {
+        const row = document.createElement("tr");
+
+        const cellDate = document.createElement("td");
+        cellDate.textContent = measurements.measured_at;
+        row.appendChild(cellDate);
+
+        const cellWeight = document.createElement("td");
+        if (measurements.weight_kg) cellWeight.textContent = measurements.weight_kg + "kg";
+        row.appendChild(cellWeight);
+
+        const cellBodyFat = document.createElement("td");
+        if (measurements.body_fat_percentage) cellBodyFat.textContent = measurements.body_fat_percentage + "%";
+        row.appendChild(cellBodyFat);
+
+        const cellCircumferences = document.createElement("td");
+        if (this.hasCircumferences(measurements)) cellCircumferences.textContent = "OK";
+        row.appendChild(cellCircumferences);
+
+        row.addEventListener("click", async () => {
+            if (!this.editEntryOverlay || !this.editEntryForm) return;
+
+            await this.editEntryForm.unmount();
+            this.editEntryOverlay.hidden = false;
+            await this.editEntryForm.mount();
+            this.editEntryForm.fill(measurements);
+        });
+
+        this.tableBody!.appendChild(row);
+        this.tableBody!.appendChild(this.tableEnd!);
+    }
+
+    private hasCircumferences(measurements: Measurements): boolean {
+        return measurements.waist_cm !== null ||
+            measurements.chest_cm !== null ||
+            measurements.shoulder_cm !== null ||
+            measurements.neck_cm !== null ||
+            measurements.hips_cm !== null ||
+            measurements.upper_arms_cm !== null ||
+            measurements.lower_arms_cm !== null ||
+            measurements.upper_legs_cm !== null ||
+            measurements.lower_legs_cm !== null;
+    }
+
+    private isElementInView(e: HTMLElement): boolean {
+        return e.getBoundingClientRect().top <= (window.innerHeight || document.documentElement.clientHeight);
+    }
+}
