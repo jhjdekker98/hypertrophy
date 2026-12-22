@@ -5,6 +5,7 @@ import {LineGraph} from "../../../shared/lineGraph/lineGraph.ts";
 import {DateUtil} from "../../../../../shared/util/dateUtil.ts";
 import {Measurements} from "../../../../dto/measurements.ts";
 import {MeasurementsRepository} from "../../../../db/measurementsRepo.ts";
+import {MathUtil} from "../../../../util/mathUtil.ts";
 
 export class ProgressGraphs extends Component {
     private static readonly MS_PER_DAY = 86400000;
@@ -18,6 +19,8 @@ export class ProgressGraphs extends Component {
     private periodStart: Date | null = null;
     private periodEnd: Date | null = null;
     private bfGraph?: LineGraph;
+    private bmGraph?: LineGraph;
+    private fmGraph?: LineGraph;
 
     public onClickLogBodyData(callback: () => void): void {
         this._onClickLogBodyData = callback;
@@ -91,13 +94,9 @@ export class ProgressGraphs extends Component {
                 DateUtil.toDateString(this.periodStart), DateUtil.toDateString(this.periodEnd));
         } else {
             measurements = await MeasurementsRepository.getAll();
-            const minIndex = measurements.findIndex(m => m.body_fat_percentage !== null);
-            if (minIndex !== -1) {
-                const maxIndex = measurements.findLastIndex(m => m.body_fat_percentage !== null) + 1;
-                measurements = measurements.slice(minIndex, maxIndex);
-            }
         }
 
+        // (re)populate bfGraph
         await this.bfGraph?.unmount();
         this.bfGraph = new LineGraph(
             this.element!.querySelector(`div#bfGraph`)!,
@@ -105,5 +104,46 @@ export class ProgressGraphs extends Component {
             measurements.map(m => m.measured_at.substring(5)),
             '%');
         await this.bfGraph.mount();
+
+        // (re)populate bmGraph
+        await this.bmGraph?.unmount();
+        this.bmGraph = new LineGraph(
+            this.element!.querySelector(`div#bmGraph`)!,
+            measurements.map(m => m.weight_kg!),
+            measurements.map(m => m.measured_at.substring(5)),
+            'kg');
+        await this.bmGraph.mount();
+
+        // (re)populate fmGraph
+        await this.fmGraph?.unmount();
+        const bodyFatPercentages = MathUtil.interpolate(measurements.map(m => m.body_fat_percentage));
+        const fmMeasurements = measurements.map((m, i) => {
+            const weight = m.weight_kg;
+            const bodyFat = bodyFatPercentages[i];
+
+            if (weight === null || bodyFat === null) return undefined;
+            return {
+                num: MathUtil.setPrecision(bodyFat / 100 * weight, 2),
+                label: m.measured_at.substring(5)
+            };
+        }).filter(n => n !== undefined);
+        this.fmGraph = new LineGraph(
+            this.element!.querySelector(`div#fmGraph`)!,
+            fmMeasurements.map(m => m.num),
+            fmMeasurements.map(m => m.label),
+            'kg');
+        await this.fmGraph.mount();
+
+        // Set up graph sections height and scroll
+        const graphSections = this.element!.querySelectorAll<HTMLDivElement>(".graphSection");
+        graphSections.forEach(gs => {
+            const graphs = gs.querySelectorAll<HTMLDivElement>(".graphParent");
+            if (graphs.length === 0) return;
+
+            gs.style.height = Math.ceil(graphs[0].clientHeight) + "px";
+            for (let i = 0; i < graphs.length; i++) {
+                graphs[i].style.left = `${i*100}%`;
+            }
+        });
     }
 }

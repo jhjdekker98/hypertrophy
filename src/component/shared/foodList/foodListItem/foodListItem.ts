@@ -1,7 +1,7 @@
 import './foodListItem.scss';
 import { Component } from "@slyce.dev/ridr";
 import FoodListItemTemplate from './foodListItem.html?raw';
-import {NumberUtil} from "../../../../util/numberUtil.ts";
+import {MathUtil} from "../../../../util/mathUtil.ts";
 
 export class FoodListItem extends Component {
     static template = <string>FoodListItemTemplate;
@@ -35,7 +35,7 @@ export class FoodListItem extends Component {
 
         this.foodListItemTitle.textContent = this.title;
         this.foodListItemSubtitle.textContent = this.subtitle;
-        this.foodListItemKcal.textContent = NumberUtil.setPrecision(this.kcal) + "kcal";
+        this.foodListItemKcal.textContent = MathUtil.setPrecision(this.kcal) + "kcal";
         this.foodListItemPortionSubtitle.textContent = this.portionSubtitle;
 
         if (this._onClick) {

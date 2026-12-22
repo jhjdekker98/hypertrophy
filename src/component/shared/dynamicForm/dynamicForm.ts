@@ -2,7 +2,7 @@ import './dynamicForm.scss';
 import {Component} from "@slyce.dev/ridr";
 import DynamicFormTemplate from './dynamicForm.html?raw';
 import type {FormField, FormSchema} from "../../../util/formSchema.ts";
-import {NumberUtil} from "../../../util/numberUtil.ts";
+import {MathUtil} from "../../../util/mathUtil.ts";
 
 export class DynamicForm<T> extends Component {
     static template = <string>DynamicFormTemplate;
@@ -115,7 +115,7 @@ export class DynamicForm<T> extends Component {
             }
 
             if (input.type === 'number') {
-                const num = NumberUtil.setPrecision(Number(value));
+                const num = MathUtil.setPrecision(Number(value));
                 input.value = String(num);
             } else {
                 input.value = String(value);
