@@ -67,7 +67,8 @@ export class ProgressTable extends Component {
         row.appendChild(cellBodyFat);
 
         const cellCircumferences = document.createElement("td");
-        if (this.hasCircumferences(measurements)) cellCircumferences.textContent = "OK";
+        if (this.hasCircumferences(measurements)) cellCircumferences.innerHTML =
+            `<img src="/icon/check_24dp.svg" alt="Checkmark for circumferences"/>`;
         row.appendChild(cellCircumferences);
 
         row.addEventListener("click", async () => {
