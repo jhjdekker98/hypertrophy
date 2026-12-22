@@ -7,6 +7,7 @@ import {Measurements} from "../../../../dto/measurements.ts";
 import {MeasurementsRepository} from "../../../../db/measurementsRepo.ts";
 import {MathUtil} from "../../../../util/mathUtil.ts";
 import {BarGraph} from "../../../shared/barGraph/barGraph.ts";
+import {PopupDateSelector} from "./popupDateSelector/popupDateSelector.ts";
 
 export class ProgressGraphs extends Component {
     private static readonly MS_PER_DAY = 86400000;
@@ -29,6 +30,9 @@ export class ProgressGraphs extends Component {
     }
 
     protected async onMount() {
+        this.periodStart = null;
+        this.periodEnd = null;
+
         const periodButtons = this.element!.querySelectorAll(".periodSelector button");
         periodButtons[0]!.addEventListener("click", () => {
             periodButtons.forEach(e => e.classList.remove("primary"));
@@ -50,10 +54,17 @@ export class ProgressGraphs extends Component {
             periodButtons[3]!.classList.add("primary");
             this.setPeriod(6, "m");
         });
-        periodButtons[4]!.addEventListener("click", () => {
-            periodButtons.forEach(e => e.classList.remove("primary"));
-            periodButtons[4]!.classList.add("primary");
-            alert("custom - not yet implemented");
+        // @ts-ignore
+        periodButtons[4]!.addEventListener("click", (e: MouseEvent) => {
+            const popupDateSelector = new PopupDateSelector(this.element!, e.clientX, e.clientY);
+            popupDateSelector.onSubmit((start, end) => {
+                periodButtons.forEach(e => e.classList.remove("primary"));
+                periodButtons[4]!.classList.add("primary");
+                this.periodStart = start;
+                this.periodEnd = end;
+                this.refreshGraphs();
+            })
+            popupDateSelector.mount();
         });
 
         this.element!.querySelector(".actions button")!.addEventListener("click", async () => {
