@@ -121,8 +121,10 @@ export class ProgressGraphs extends Component {
             const weight = m.weight_kg;
             const bodyFat = bodyFatPercentages[i];
 
-            if (weight === null || bodyFat === null) return undefined;
-            return {
+            return (weight === null || bodyFat === null) ? {
+                num: null,
+                label: m.measured_at.substring(5)
+            } : {
                 num: MathUtil.setPrecision(bodyFat / 100 * weight, 2),
                 label: m.measured_at.substring(5)
             };

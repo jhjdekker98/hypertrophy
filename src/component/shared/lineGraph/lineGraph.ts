@@ -8,7 +8,7 @@ export class LineGraph extends Component {
     static template = <string>PageProgressTemplate;
 
     constructor(parent: HTMLElement,
-                private readonly data: number[],
+                private readonly data: (number|null)[],
                 private readonly xLabels: string[],
                 private readonly dataLabel: string) {
         super(parent);
