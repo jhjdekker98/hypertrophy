@@ -15,7 +15,8 @@ export class PageProgress extends Component {
         this.graphs = new ProgressGraphs(this.element!);
         this.table = new ProgressTable(this.element!);
 
-        const tabButtons = this.element!.querySelectorAll<HTMLButtonElement>(".tabs button");
+        const tabsParent = this.element!.querySelector<HTMLDivElement>(".tabs")!;
+        const tabButtons = tabsParent.querySelectorAll<HTMLButtonElement>("button");
         tabButtons[0].addEventListener("click", () => {
             this.table?.unmount();
             tabButtons[1].classList.remove("primary");
@@ -26,7 +27,10 @@ export class PageProgress extends Component {
             this.graphs?.unmount();
             tabButtons[1].classList.add("primary");
             tabButtons[0].classList.remove("primary");
-            this.table?.mount();
+            this.table?.mount().then(() => {
+                const ths = this.table!.element!.querySelectorAll<HTMLElement>(".progressTable table th");
+                ths.forEach(th => th.style.top = Math.ceil(tabsParent.clientHeight) + "px");
+            });
         });
 
         this.graphs.onClickLogBodyData(() => tabButtons[1].click());

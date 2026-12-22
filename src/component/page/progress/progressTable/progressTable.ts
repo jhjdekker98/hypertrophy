@@ -5,6 +5,7 @@ import {DateUtil} from "../../../../../shared/util/dateUtil.ts";
 import {DynamicForm} from "../../../shared/dynamicForm/dynamicForm.ts";
 import {measurementFormSchema, Measurements} from "../../../../dto/measurements.ts";
 import {MeasurementsRepository} from "../../../../db/measurementsRepo.ts";
+import type {IMeasurements} from "../../../../../shared/dto/measurements.ts";
 
 export class ProgressTable extends Component {
     private static readonly MS_PER_DAY = 86400000;
@@ -20,6 +21,7 @@ export class ProgressTable extends Component {
     private prevOnScroll?: any;
 
     protected async onMount() {
+        this.periodStart = new Date();
         this.tableBody = this.element!.querySelector("table tbody")!;
         this.tableEnd = this.element!.querySelector("#tableEnd")!;
         await this.appendNewTableRows();
@@ -28,8 +30,12 @@ export class ProgressTable extends Component {
         this.editEntryForm = new DynamicForm(
             this.editEntryOverlay!,
             measurementFormSchema,
-            (data) => {
-                console.warn(data);
+            async (data) => {
+                const promise = (data.id == -1) ?
+                    MeasurementsRepository.create(data) :
+                    MeasurementsRepository.update(data.id!, data);
+                await promise;
+                this.updateTableRow(data);
                 this.editEntryOverlay!.hidden = true;
             },
             () => { this.editEntryOverlay!.hidden = true; },
@@ -61,7 +67,7 @@ export class ProgressTable extends Component {
         await this.lazyLoadMoreTableRows();
     }
 
-    private appendTableRow(measurements: Measurements): void {
+    private appendTableRow(measurements: Measurements): HTMLTableRowElement {
         const row = document.createElement("tr");
 
         const cellDate = document.createElement("td");
@@ -91,6 +97,19 @@ export class ProgressTable extends Component {
 
         this.tableBody!.appendChild(row);
         this.tableBody!.appendChild(this.tableEnd!);
+        return row;
+    }
+
+    private updateTableRow(data: Partial<IMeasurements>): void {
+        const updateRow = Array.from(this.tableBody!.querySelectorAll("tr"))
+            .find(e => e.querySelector("td:first-child")?.textContent === data.measured_at);
+
+        if (!updateRow) return;
+        console.warn(data);
+
+        const newRow = this.appendTableRow(Measurements.from(data));
+        updateRow.insertAdjacentElement("afterend", newRow);
+        updateRow.remove();
     }
 
     private hasCircumferences(measurements: Measurements): boolean {

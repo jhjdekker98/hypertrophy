@@ -1,4 +1,4 @@
-import {create, type RepositoryInput} from "./repoUtils.ts";
+import {create, type RepositoryInput, update} from "./repoUtils.ts";
 import {Measurements} from "../dto/measurements.ts";
 import {DateUtil} from "../../shared/util/dateUtil.ts";
 
@@ -43,6 +43,10 @@ export class MeasurementsRepository {
 
     public static async create(data: RepositoryInput<Measurements>): Promise<number> {
         return create(PATH, data);
+    }
+
+    public static async update(id: number, data: RepositoryInput<Measurements>): Promise<void> {
+        return update(PATH, id, data);
     }
 
 

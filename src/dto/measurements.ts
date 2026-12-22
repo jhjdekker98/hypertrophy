@@ -1,5 +1,6 @@
 import type {IMeasurements} from "../../shared/dto/measurements.ts";
 import type {FormSchema} from "../util/formSchema.ts";
+import {DateUtil} from "../../shared/util/dateUtil.ts";
 
 export class Measurements implements IMeasurements {
     id: number;
@@ -69,10 +70,18 @@ export class Measurements implements IMeasurements {
             weight_kg: null,
         };
     }
+
+    public static from(partial: Partial<IMeasurements>): Measurements {
+        return {
+            ...this.minimal(-1, DateUtil.toDateString()),
+            ...partial
+        };
+    }
 }
 
 export const measurementFormSchema: FormSchema<Measurements> = {
-    measured_at: { type: 'date', required: false },
+    id: { type: 'hidden', required: false },
+    measured_at: { type: 'date', required: true },
     weight_kg: { type: 'number', required: false },
     waist_cm: { type: 'number', required: false },
     chest_cm: { type: 'number', required: false },

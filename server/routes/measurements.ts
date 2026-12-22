@@ -55,74 +55,12 @@ router.get('/', (req, res) => {
 router.post('/', (req, res) => {
     const body = req.body as Partial<Omit<IMeasurements, 'id'>> | undefined;
 
-    const measuredAt = body?.measured_at ?? DateUtil.toDateString();
-    const weight = body?.weight_kg ?? null;
-    const waist = body?.waist_cm ?? null;
-    const chest = body?.chest_cm ?? null;
-    const shoulder = body?.shoulder_cm ?? null;
-    const neck = body?.neck_cm ?? null;
-    const hips = body?.hips_cm ?? null;
-    const upperArms = body?.upper_arms_cm ?? null;
-    const lowerArms = body?.lower_arms_cm ?? null;
-    const upperLegs = body?.upper_legs_cm ?? null;
-    const lowerLegs = body?.lower_legs_cm ?? null;
-    const bodyFatPercentage = body?.body_fat_percentage ?? null;
-    const bodyFatMeasurementType = body?.body_fat_measurement_type ?? null;
-    const notes = body?.notes ?? null;
-
-    // Validate request.
-    if (weight !== null && typeof weight !== 'number') {
-        res.status(400).json({ error: 'Invalid weight data.' });
+    let validated = validateReqBody(body);
+    if (Object.hasOwn(validated, "error")) {
+        res.status(400).json(validated);
         return;
     }
-    if (waist !== null && typeof waist !== 'number') {
-        res.status(400).json({ error: 'Invalid waist data.' });
-        return;
-    }
-    if (chest !== null && typeof chest !== 'number') {
-        res.status(400).json({ error: 'Invalid chest data.' });
-        return;
-    }
-    if (shoulder !== null && typeof shoulder !== 'number') {
-        res.status(400).json({ error: 'Invalid shoulder data.' });
-        return;
-    }
-    if (neck !== null && typeof neck !== 'number') {
-        res.status(400).json({ error: 'Invalid neck data.' });
-        return;
-    }
-    if (hips !== null && typeof hips !== 'number') {
-        res.status(400).json({ error: 'Invalid hips data.' });
-        return;
-    }
-    if (upperArms !== null && typeof upperArms !== 'number') {
-        res.status(400).json({ error: 'Invalid upperArms data.' });
-        return;
-    }
-    if (lowerArms !== null && typeof lowerArms !== 'number') {
-        res.status(400).json({ error: 'Invalid lowerArms data.' });
-        return;
-    }
-    if (upperLegs !== null && typeof upperLegs !== 'number') {
-        res.status(400).json({ error: 'Invalid upperLegs data.' });
-        return;
-    }
-    if (lowerLegs !== null && typeof lowerLegs !== 'number') {
-        res.status(400).json({ error: 'Invalid lowerLegs data.' });
-        return;
-    }
-    if (bodyFatPercentage !== null && typeof bodyFatPercentage !== 'number') {
-        res.status(400).json({ error: 'Invalid bodyFatPercentage data.' });
-        return;
-    }
-    if (bodyFatMeasurementType !== null && typeof bodyFatMeasurementType !== 'string') {
-        res.status(400).json({ error: 'Invalid bodyFatMeasurementType data.' });
-        return;
-    }
-    if (notes !== null && typeof notes !== 'string') {
-        res.status(400).json({ error: 'Invalid notes data.' });
-        return;
-    }
+    validated = (validated as IMeasurements);
 
     const result = db.prepare(`
         INSERT INTO body_measurements (measured_at,
@@ -154,20 +92,20 @@ router.post('/', (req, res) => {
             @bodyFatMeasurementType,
             @notes)
     `).run({
-        measuredAt,
-        weight,
-        waist,
-        chest,
-        shoulder,
-        neck,
-        hips,
-        upperArms,
-        lowerArms,
-        upperLegs,
-        lowerLegs,
-        bodyFatPercentage,
-        bodyFatMeasurementType: bodyFatMeasurementType?.trim() ?? null,
-        notes: notes?.trim() ?? null,
+        measuredAt: validated.measured_at,
+        weight: validated.weight_kg,
+        waist: validated.waist_cm,
+        chest: validated.chest_cm,
+        shoulder: validated.shoulder_cm,
+        neck: validated.neck_cm,
+        hips: validated.hips_cm,
+        upperArms: validated.upper_arms_cm,
+        lowerArms: validated.lower_arms_cm,
+        upperLegs: validated.upper_legs_cm,
+        lowerLegs: validated.lower_legs_cm,
+        bodyFatPercentage: validated.body_fat_percentage,
+        bodyFatMeasurementType: validated.body_fat_measurement_type?.trim() ?? null,
+        notes: validated.notes?.trim() ?? null,
     });
 
     res.status(201).json({ id: result.lastInsertRowid });
@@ -176,9 +114,123 @@ router.post('/', (req, res) => {
 /**
  * Updates an existing measurement.
  */
-// TODO: Implement
-// router.put('/:id', (req, res) => {
-// });
+router.put('/:id', (req, res) => {
+    const id = Number(req.params.id);
+    const body = req.body as Partial<Omit<IMeasurements, 'id'>> | undefined;
+
+    let validated = validateReqBody(body);
+    if (Object.hasOwn(validated, "error")) {
+        res.status(400).json(validated);
+        return;
+    }
+    validated = (validated as IMeasurements);
+
+    // Verify measurements entry exists
+    const existingMeasurements = db.prepare(`
+        SELECT id
+        FROM body_measurements
+        WHERE id = @id
+    `).get({ id });
+
+    if (!existingMeasurements) {
+        res.status(404).json({ error: `Meal with id ${id} not found.` });
+        return;
+    }
+
+    // Build update query
+    const updates: string[] = [];
+    const parameters: Record<string, string | number> = { id };
+
+    if (validated.measured_at !== undefined && validated.measured_at !== null) {
+        updates.push('measured_at = @measured_at');
+        parameters.measured_at = validated.measured_at;
+    }
+
+    if (validated.weight_kg !== undefined && validated.weight_kg !== null) {
+        updates.push('weight_kg = @weight_kg');
+        parameters.weight_kg = validated.weight_kg;
+    }
+
+    if (validated.waist_cm !== undefined && validated.waist_cm !== null) {
+        updates.push('waist_cm = @waist_cm');
+        parameters.waist_cm = validated.waist_cm;
+    }
+
+    if (validated.chest_cm !== undefined && validated.chest_cm !== null) {
+        updates.push('chest_cm = @chest_cm');
+        parameters.chest_cm = validated.chest_cm;
+    }
+
+    if (validated.shoulder_cm !== undefined && validated.shoulder_cm !== null) {
+        updates.push('shoulder_cm = @shoulder_cm');
+        parameters.shoulder_cm = validated.shoulder_cm;
+    }
+
+    if (validated.neck_cm !== undefined && validated.neck_cm !== null) {
+        updates.push('neck_cm = @neck_cm');
+        parameters.neck_cm = validated.neck_cm;
+    }
+
+    if (validated.hips_cm !== undefined && validated.hips_cm !== null) {
+        updates.push('hips_cm = @hips_cm');
+        parameters.hips_cm = validated.hips_cm;
+    }
+
+    if (validated.upper_arms_cm !== undefined && validated.upper_arms_cm !== null) {
+        updates.push('upper_arms_cm = @upper_arms_cm');
+        parameters.upper_arms_cm = validated.upper_arms_cm;
+    }
+
+    if (validated.lower_arms_cm !== undefined && validated.lower_arms_cm !== null) {
+        updates.push('lower_arms_cm = @lower_arms_cm');
+        parameters.lower_arms_cm = validated.lower_arms_cm;
+    }
+
+    if (validated.upper_legs_cm !== undefined && validated.upper_legs_cm !== null) {
+        updates.push('upper_legs_cm = @upper_legs_cm');
+        parameters.upper_legs_cm = validated.upper_legs_cm;
+    }
+
+    if (validated.lower_legs_cm !== undefined && validated.lower_legs_cm !== null) {
+        updates.push('lower_legs_cm = @lower_legs_cm');
+        parameters.lower_legs_cm = validated.lower_legs_cm;
+    }
+
+    if (validated.body_fat_percentage !== undefined && validated.body_fat_percentage !== null) {
+        updates.push('body_fat_percentage = @body_fat_percentage');
+        parameters.body_fat_percentage = validated.body_fat_percentage;
+    }
+
+    if (validated.body_fat_measurement_type !== undefined && validated.body_fat_measurement_type !== null) {
+        updates.push('body_fat_measurement_type = @body_fat_measurement_type');
+        parameters.body_fat_measurement_type = validated.body_fat_measurement_type.trim();
+    }
+
+    if (validated.notes !== undefined && validated.notes !== null) {
+        updates.push('notes = @notes');
+        parameters.notes = validated.notes.trim();
+    }
+
+    db.prepare(`
+        UPDATE body_measurements
+        SET ${updates.join(', ')}
+        WHERE id = @id
+    `).run(parameters);
+
+    // Return updated result
+    const measurements = db.prepare(`
+        SELECT *
+        FROM body_measurements
+        WHERE id = @id
+    `).get({ id }) as IMeasurements | undefined;
+
+    if (!measurements) {
+        res.status(500).json({ error: 'Could not retrieve the updated measurements.' });
+        return;
+    }
+
+    res.json(measurements);
+});
 
 /**
  * Deletes a measurement.
@@ -186,5 +238,70 @@ router.post('/', (req, res) => {
 // TODO: Implement
 // router.delete('/:id', (req, res) => {
 // });
+
+function validateReqBody(body: Partial<Omit<IMeasurements, 'id'>> | undefined): IMeasurements | { error: string } {
+    const measuredAt = body?.measured_at ?? DateUtil.toDateString();
+    const weight = body?.weight_kg ?? null;
+    const waist = body?.waist_cm ?? null;
+    const chest = body?.chest_cm ?? null;
+    const shoulder = body?.shoulder_cm ?? null;
+    const neck = body?.neck_cm ?? null;
+    const hips = body?.hips_cm ?? null;
+    const upperArms = body?.upper_arms_cm ?? null;
+    const lowerArms = body?.lower_arms_cm ?? null;
+    const upperLegs = body?.upper_legs_cm ?? null;
+    const lowerLegs = body?.lower_legs_cm ?? null;
+    const bodyFatPercentage = body?.body_fat_percentage ?? null;
+    const bodyFatMeasurementType = body?.body_fat_measurement_type ?? null;
+    const notes = body?.notes ?? null;
+
+    // Validate request.
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(measuredAt) ||
+        !Number.isFinite(Date.parse(`${measuredAt}T00:00:00Z`)) ||
+        DateUtil.toDateString(new Date(`${measuredAt}T00:00:00Z`)) !== measuredAt) {
+        return { error: 'Invalid or missing date. Expected YYYY-MM-DD.' };
+    }
+    if (weight !== null && typeof weight !== 'number') {
+        return { error: 'Invalid weight data.' };
+    }
+    if (waist !== null && typeof waist !== 'number') {
+        return { error: 'Invalid waist data.' };
+    }
+    if (chest !== null && typeof chest !== 'number') {
+        return { error: 'Invalid chest data.' };
+    }
+    if (shoulder !== null && typeof shoulder !== 'number') {
+        return { error: 'Invalid shoulder data.' };
+    }
+    if (neck !== null && typeof neck !== 'number') {
+        return { error: 'Invalid neck data.' };
+    }
+    if (hips !== null && typeof hips !== 'number') {
+        return { error: 'Invalid hips data.' };
+    }
+    if (upperArms !== null && typeof upperArms !== 'number') {
+        return { error: 'Invalid upperArms data.' };
+    }
+    if (lowerArms !== null && typeof lowerArms !== 'number') {
+        return { error: 'Invalid lowerArms data.' };
+    }
+    if (upperLegs !== null && typeof upperLegs !== 'number') {
+        return { error: 'Invalid upperLegs data.' };
+    }
+    if (lowerLegs !== null && typeof lowerLegs !== 'number') {
+        return { error: 'Invalid lowerLegs data.' };
+    }
+    if (bodyFatPercentage !== null && typeof bodyFatPercentage !== 'number') {
+        return { error: 'Invalid bodyFatPercentage data.' };
+    }
+    if (bodyFatMeasurementType !== null && typeof bodyFatMeasurementType !== 'string') {
+        return { error: 'Invalid bodyFatMeasurementType data.' };
+    }
+    if (notes !== null && typeof notes !== 'string') {
+        return { error: 'Invalid notes data.' };
+    }
+
+    return body as IMeasurements;
+}
 
 export default router;
