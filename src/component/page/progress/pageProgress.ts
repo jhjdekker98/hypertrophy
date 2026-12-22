@@ -17,14 +17,15 @@ export class PageProgress extends Component {
 
         const tabsParent = this.element!.querySelector<HTMLDivElement>(".tabs")!;
         const tabButtons = tabsParent.querySelectorAll<HTMLButtonElement>("button");
+        const afterMountGraphs = () => {
+            const periodSelector = this.graphs!.element!.querySelector<HTMLDivElement>(".periodSelector")!;
+            periodSelector.style.top = Math.ceil(tabsParent.clientHeight) + "px";
+        };
         tabButtons[0].addEventListener("click", () => {
             this.table?.unmount();
             tabButtons[1].classList.remove("primary");
             tabButtons[0].classList.add("primary");
-            this.graphs?.mount().then(() => {
-                const periodSelector = this.graphs!.element!.querySelector<HTMLDivElement>(".periodSelector")!;
-                periodSelector.style.top = Math.ceil(tabsParent.clientHeight) + "px";
-            });
+            this.graphs?.mount().then(() => afterMountGraphs());
         });
         tabButtons[1].addEventListener("click", () => {
             this.graphs?.unmount();
@@ -40,7 +41,7 @@ export class PageProgress extends Component {
         });
 
         this.graphs.onClickLogBodyData(() => tabButtons[1].click());
-
-        this.graphs.mount();
+        await this.graphs.mount();
+        afterMountGraphs();
     }
 }
