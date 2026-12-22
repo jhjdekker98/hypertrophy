@@ -59,7 +59,7 @@ export class ProgressTable extends Component {
         row.appendChild(cellDate);
 
         const cellWeight = document.createElement("td");
-        if (measurements.weight_kg) cellWeight.textContent = measurements.weight_kg + "kg";
+        if (measurements.weight_kg) cellWeight.textContent = measurements.weight_kg + " kg";
         row.appendChild(cellWeight);
 
         const cellBodyFat = document.createElement("td");

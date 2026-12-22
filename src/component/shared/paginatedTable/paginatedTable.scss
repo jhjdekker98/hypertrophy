@@ -1,41 +1,4 @@
 .paginatedTable {
-    table {
-        width: 100%;
-        border-collapse: collapse;
-
-        th, td {
-            padding: 8px;
-            text-align: left;
-
-            span {
-                display: block;
-                font-size: 0.8em;
-                opacity: 0.5;
-            }
-        }
-
-        th {
-            border-bottom: 1px solid var(--col-bg-up3);
-            opacity: 0.5;
-        }
-
-        td {
-            border-bottom: 1px solid var(--col-bg-up1);
-            max-width: calc(100vw - 18em); /* TODO: Refactor paginatedTable to no longer use <table>, so that we can rely on flexbox sizing */
-            text-wrap: nowrap;
-            overflow: hidden;
-            text-overflow: ellipsis;
-        }
-
-        /* Only for development purposes, basically useless in mobile app */
-        tr.clickable {
-            cursor: pointer;
-            &:hover {
-                background-color: rgba(128, 128, 128, 0.15);
-            }
-        }
-    }
-
     .pagination {
         display: flex;
         justify-content: center;

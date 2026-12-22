@@ -1,27 +1,25 @@
 .progressTable {
     table {
-        width: 100%;
         position: relative;
-        border-collapse: collapse;
 
         tr {
-            &[disabled] {
-                opacity: 0.5;
+            th:first-child, td:first-child {
+                padding-left: 1em;
             }
-
-            th, td {
-                padding: 0.5em;
+            th:last-child, td:last-child {
+                padding-right: 1em;
             }
 
             th {
                 background: var(--col-bg-up1);
                 position: sticky;
                 top: 0;
-                box-shadow: 0 2px 2px -1px color-mix(var(--col-text) 10%, transparent 90%);
+                z-index: 1;
             }
 
-            td {
-                border-top: 1px solid var(--col-bg-up2);
+            td:nth-child(2) {
+                color: var(--col-accent);
+                font-weight: 900;
             }
         }
     }
@@ -34,5 +32,6 @@
         right: 0;
         background: var(--col-bg-up1);
         overscroll-behavior: none; /* prevent scrolling hidden elements behind */
+        z-index: 1;
     }
 }

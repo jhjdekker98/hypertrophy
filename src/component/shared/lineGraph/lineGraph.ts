@@ -44,16 +44,15 @@ export class LineGraph extends Component {
                     data: this.data,
                     borderColor: color,
                     pointBorderColor: color,
+                    pointHitRadius: 20,
                 }]
             },
             options: {
                 animation: false,
                 interaction: {
                     mode: 'index',
-                    intersect: false,
+                    intersect: true,
                 },
-                // @ts-ignore - spanGaps definitely exists, but the defined type does not have it
-                spanGaps: true,
                 plugins: {
                     legend: {
                         display: false
@@ -65,8 +64,18 @@ export class LineGraph extends Component {
                             display: false
                         }
                     }
+                },
+                // @ts-ignore - spanGaps definitely exists, but the defined type does not have it
+                spanGaps: true
+            },
+            plugins: [{
+                id: 'enableAnimationsAfterInitialRender',
+                afterRender: (chart) => {
+                    if (chart.options.animation === false) {
+                        chart.options.animation = {};
+                    }
                 }
-            }
+            }]
         };
     }
 }
