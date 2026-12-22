@@ -6,6 +6,7 @@ import {DateUtil} from "../../../../../shared/util/dateUtil.ts";
 import {Measurements} from "../../../../dto/measurements.ts";
 import {MeasurementsRepository} from "../../../../db/measurementsRepo.ts";
 import {MathUtil} from "../../../../util/mathUtil.ts";
+import {BarGraph} from "../../../shared/barGraph/barGraph.ts";
 
 export class ProgressGraphs extends Component {
     private static readonly MS_PER_DAY = 86400000;
@@ -21,6 +22,7 @@ export class ProgressGraphs extends Component {
     private bfGraph?: LineGraph;
     private bmGraph?: LineGraph;
     private fmGraph?: LineGraph;
+    private bcGraph?: BarGraph;
 
     public onClickLogBodyData(callback: () => void): void {
         this._onClickLogBodyData = callback;
@@ -136,6 +138,12 @@ export class ProgressGraphs extends Component {
             'kg');
         await this.fmGraph.mount();
 
+        // (re)populate bcGraph
+        await this.bcGraph?.unmount();
+        const volumeMeasurements = this.countVolumeMeasurements(measurements);
+        this.bcGraph = new BarGraph(this.element!.querySelector(`div#bcGraph`)!, volumeMeasurements);
+        await this.bcGraph.mount();
+
         // Set up graph sections height and scroll
         const graphSections = this.element!.querySelectorAll<HTMLDivElement>(".graphSection");
         graphSections.forEach(gs => {
@@ -147,5 +155,22 @@ export class ProgressGraphs extends Component {
                 graphs[i].style.left = `${i*100}%`;
             }
         });
+    }
+
+    private countVolumeMeasurements(measurements: Measurements[]): {label: string, value: number}[] {
+        let base = Measurements.minimal(-1, '');
+        measurements.forEach(m => base = { ...base, ...m });
+
+        return [
+            { label: 'Waist', value: base.waist_cm || 0 },
+            { label: 'Chest', value: base.chest_cm || 0 },
+            { label: 'Shoulder', value: base.shoulder_cm || 0 },
+            { label: 'Neck', value: base.neck_cm || 0 },
+            { label: 'Hips', value: base.hips_cm || 0 },
+            { label: 'Upper arms', value: base.upper_arms_cm || 0 },
+            { label: 'Lower arms', value: base.lower_arms_cm || 0 },
+            { label: 'Upper legs', value: base.upper_legs_cm || 0 },
+            { label: 'Lower legs', value: base.lower_legs_cm || 0 },
+        ];
     }
 }

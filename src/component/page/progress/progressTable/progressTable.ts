@@ -74,6 +74,11 @@ export class ProgressTable extends Component {
             if (!this.editEntryOverlay) return;
 
             await this.editEntryForm?.unmount();
+            const onRemove = (measurements.id == -1) ? undefined : async () => {
+                await MeasurementsRepository.delete(measurements.id);
+                this.updateTableRow({ id: -1, measured_at: measurements.measured_at });
+                this.editEntryOverlay!.hidden = true;
+            };
             this.editEntryForm = new DynamicForm(
                 this.editEntryOverlay!,
                 measurementFormSchema,
@@ -88,15 +93,17 @@ export class ProgressTable extends Component {
                     this.editEntryOverlay!.hidden = true;
                 },
                 () => { this.editEntryOverlay!.hidden = true; },
-                async () => {
-                    await MeasurementsRepository.delete(measurements.id);
-                    this.updateTableRow({ id: -1, measured_at: measurements.measured_at });
-                    this.editEntryOverlay!.hidden = true;
-                });
+                onRemove);
             this.editEntryOverlay.hidden = false;
             await this.editEntryForm.mount();
             this.editEntryForm.fill(measurements);
         });
+
+        if (measurements.id == -1) {
+            row.setAttribute("disabled", "");
+        } else {
+            row.removeAttribute("disabled");
+        }
 
         this.tableBody!.appendChild(row);
         this.tableBody!.appendChild(this.tableEnd!);

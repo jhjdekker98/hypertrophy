@@ -21,7 +21,10 @@ export class PageProgress extends Component {
             this.table?.unmount();
             tabButtons[1].classList.remove("primary");
             tabButtons[0].classList.add("primary");
-            this.graphs?.mount();
+            this.graphs?.mount().then(() => {
+                const periodSelector = this.graphs!.element!.querySelector<HTMLDivElement>(".periodSelector")!;
+                periodSelector.style.top = Math.ceil(tabsParent.clientHeight) + "px";
+            });
         });
         tabButtons[1].addEventListener("click", () => {
             this.graphs?.unmount();

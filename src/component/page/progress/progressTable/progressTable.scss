@@ -4,19 +4,25 @@
         position: relative;
         border-collapse: collapse;
 
-        th, td {
-            padding: 0.5em;
-        }
+        tr {
+            &[disabled] {
+                opacity: 0.5;
+            }
 
-        th {
-            background: var(--col-bg-up1);
-            position: sticky;
-            top: 0;
-            box-shadow: 0 2px 2px -1px color-mix(var(--col-text) 10%, transparent 90%);
-        }
+            th, td {
+                padding: 0.5em;
+            }
 
-        td {
-            border-top: 1px solid var(--col-bg-up2);
+            th {
+                background: var(--col-bg-up1);
+                position: sticky;
+                top: 0;
+                box-shadow: 0 2px 2px -1px color-mix(var(--col-text) 10%, transparent 90%);
+            }
+
+            td {
+                border-top: 1px solid var(--col-bg-up2);
+            }
         }
     }
 

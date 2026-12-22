@@ -1,11 +1,11 @@
 import './lineGraph.scss';
 import { Component } from "@slyce.dev/ridr";
-import PageProgressTemplate from './lineGraph.html?raw';
-import {Chart, registerables} from "chart.js";
+import LineGraphTemplate from './lineGraph.html?raw';
+import {Chart, type ChartConfiguration, type ChartTypeRegistry, registerables} from "chart.js";
 import {CssUtil} from "../../../util/cssUtil.ts";
 
 export class LineGraph extends Component {
-    static template = <string>PageProgressTemplate;
+    static template = <string>LineGraphTemplate;
 
     constructor(parent: HTMLElement,
                 private readonly data: (number|null)[],
@@ -29,55 +29,44 @@ export class LineGraph extends Component {
             subHeader.textContent = this.dataLabel;
         }
 
-        const options = {
-            animation: false,
-            interaction: {
-                mode: 'index',
-                intersect: false,
+        new Chart(canvasBg, this.getChartConfig('transparent'));
+        new Chart(canvasFg, this.getChartConfig(CssUtil.getPropertyValue('--col-accent')));
+
+        this.element!.style.height = `calc(${Math.ceil(canvasBg.getBoundingClientRect().height)}px + 2em)`;
+    }
+
+    private getChartConfig(color: string): ChartConfiguration<keyof ChartTypeRegistry, (number | null)[], string> {
+        return {
+            type: "line",
+            data: {
+                labels: this.xLabels,
+                datasets: [{
+                    data: this.data,
+                    borderColor: color,
+                    pointBorderColor: color,
+                }]
             },
-            spanGaps: true,
-            plugins: {
-                legend: {
-                    display: false
-                }
-            },
-            scales: {
-                y: {
-                    ticks: {
+            options: {
+                animation: false,
+                interaction: {
+                    mode: 'index',
+                    intersect: false,
+                },
+                // @ts-ignore - spanGaps definitely exists, but the defined type does not have it
+                spanGaps: true,
+                plugins: {
+                    legend: {
                         display: false
+                    }
+                },
+                scales: {
+                    y: {
+                        ticks: {
+                            display: false
+                        }
                     }
                 }
             }
         };
-
-        new Chart(canvasBg, {
-            type: "line",
-            data: {
-                labels: this.xLabels,
-                datasets: [{
-                    data: this.data,
-                    backgroundColor: 'transparent',
-                    borderColor: 'transparent'
-                }]
-            },
-            // @ts-ignore
-            options
-        });
-
-        new Chart(canvasFg, {
-            type: "line",
-            data: {
-                labels: this.xLabels,
-                datasets: [{
-                    data: this.data,
-                    borderColor: CssUtil.getPropertyValue('--col-accent'),
-                    pointBorderColor: CssUtil.getPropertyValue('--col-accent'),
-                }]
-            },
-            // @ts-ignore
-            options
-        });
-
-        this.element!.style.height = `calc(${Math.ceil(canvasBg.getBoundingClientRect().height)}px + 2em)`;
     }
 }
