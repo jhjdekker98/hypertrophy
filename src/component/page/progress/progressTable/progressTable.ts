@@ -90,7 +90,7 @@ export class ProgressTable extends Component {
                 () => { this.editEntryOverlay!.hidden = true; },
                 async () => {
                     await MeasurementsRepository.delete(measurements.id);
-                    this.updateTableRow({ id: measurements.id, measured_at: measurements.measured_at });
+                    this.updateTableRow({ id: -1, measured_at: measurements.measured_at });
                     this.editEntryOverlay!.hidden = true;
                 });
             this.editEntryOverlay.hidden = false;
