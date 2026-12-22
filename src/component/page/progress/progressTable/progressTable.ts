@@ -108,7 +108,6 @@ export class ProgressTable extends Component {
             .find(e => e.querySelector("td:first-child")?.textContent === data.measured_at);
 
         if (!updateRow) return;
-        console.warn(data);
 
         const newRow = this.appendTableRow(Measurements.from(data));
         updateRow.insertAdjacentElement("afterend", newRow);
