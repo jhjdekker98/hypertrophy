@@ -85,7 +85,6 @@ export class ProgressGraphs extends Component {
     }
 
     private async refreshGraphs() {
-
         let measurements: Measurements[];
         if (this.periodStart && this.periodEnd) {
             measurements = await MeasurementsRepository.getDuring(
@@ -103,8 +102,8 @@ export class ProgressGraphs extends Component {
         this.bfGraph = new LineGraph(
             this.element!.querySelector(`div#bfGraph`)!,
             measurements.map(m => m.body_fat_percentage!),
-            'Body fat %',
-            measurements.map(m => m.measured_at));
+            measurements.map(m => m.measured_at.substring(5)),
+            '%');
         await this.bfGraph.mount();
     }
 }

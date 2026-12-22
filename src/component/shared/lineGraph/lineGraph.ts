@@ -9,8 +9,8 @@ export class LineGraph extends Component {
 
     constructor(parent: HTMLElement,
                 private readonly data: number[],
-                private readonly dataLabel: string,
-                private readonly xLabels: string[]) {
+                private readonly xLabels: string[],
+                private readonly dataLabel: string) {
         super(parent);
     }
 
@@ -18,8 +18,16 @@ export class LineGraph extends Component {
     protected async onMount() {
         Chart.register(...registerables);
 
+        const mainHeader = this.element!.querySelector<HTMLHeadingElement>("h2")!;
+        const subHeader = this.element!.querySelector<HTMLHeadingElement>("h3")!;
         const canvasBg = this.element!.querySelector<HTMLCanvasElement>("#graphBg")!;
         const canvasFg = this.element!.querySelector<HTMLCanvasElement>("#graphFg")!;
+
+        const titleData = this.data.toReversed().find(x => x !== null);
+        if (titleData !== undefined) {
+            mainHeader.textContent = titleData.toString();
+            subHeader.textContent = this.dataLabel;
+        }
 
         const options = {
             animation: false,
@@ -27,7 +35,19 @@ export class LineGraph extends Component {
                 mode: 'index',
                 intersect: false,
             },
-            spanGaps: true
+            spanGaps: true,
+            plugins: {
+                legend: {
+                    display: false
+                }
+            },
+            scales: {
+                y: {
+                    ticks: {
+                        display: false
+                    }
+                }
+            }
         };
 
         new Chart(canvasBg, {
@@ -35,7 +55,6 @@ export class LineGraph extends Component {
             data: {
                 labels: this.xLabels,
                 datasets: [{
-                    label: this.dataLabel,
                     data: this.data,
                     backgroundColor: 'transparent',
                     borderColor: 'transparent'
@@ -50,7 +69,6 @@ export class LineGraph extends Component {
             data: {
                 labels: this.xLabels,
                 datasets: [{
-                    label: this.dataLabel,
                     data: this.data,
                     borderColor: CssUtil.getPropertyValue('--col-accent'),
                     pointBorderColor: CssUtil.getPropertyValue('--col-accent'),
@@ -60,6 +78,6 @@ export class LineGraph extends Component {
             options
         });
 
-        this.element!.style.height = `${Math.ceil(canvasBg.getBoundingClientRect().height)}px`;
+        this.element!.style.height = `calc(${Math.ceil(canvasBg.getBoundingClientRect().height)}px + 2em)`;
     }
 }

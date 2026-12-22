@@ -16,6 +16,19 @@
         }
     }
 
+    h4 {
+        color: color-mix(var(--col-text) 60%, var(--col-bg) 40%);
+        margin: 0 0 1em;
+        padding: 0 1em;
+    }
+
+    .graph {
+        background: var(--col-bg-up1);
+        border: 1px solid var(--col-bg-up2);
+        border-radius: 8px;
+        margin: 0 1em;
+    }
+
     #bfGraph {
         padding: 0 1em;
     }
