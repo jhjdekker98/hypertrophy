@@ -1,6 +1,7 @@
 import './dateSelector.scss';
 import {Component} from "@slyce.dev/ridr";
 import DateSelectorTemplate from './dateSelector.html?raw';
+import {DateUtil} from "../../../../shared/util/dateUtil.ts";
 
 export class DateSelector extends Component {
     private static readonly MILLIS_PER_DAY = 86400000;
@@ -34,14 +35,14 @@ export class DateSelector extends Component {
         buttonWeekBack.onclick = () => {
             const selectedDate = new Date(this.selected);
             const refDate = new Date(selectedDate.getTime() - DateSelector.MILLIS_PER_DAY * 7);
-            this.setDate(this.toDateString(refDate), true);
+            this.setDate(DateUtil.toDateString(refDate), true);
         }
 
         const buttonWeekForward = this.element!.querySelector<HTMLButtonElement>("button#weekButtonForward")!;
         buttonWeekForward.onclick = () => {
             const selectedDate = new Date(this.selected);
             const refDate = new Date(selectedDate.getTime() + DateSelector.MILLIS_PER_DAY * 7);
-            this.setDate(this.toDateString(refDate), true);
+            this.setDate(DateUtil.toDateString(refDate), true);
         }
     }
 
@@ -54,7 +55,7 @@ export class DateSelector extends Component {
             const buttonDate = new Date(refDate.getTime() + DateSelector.MILLIS_PER_DAY * (i - refIndex));
             buttons[i].textContent = buttonDate.getDate().toString();
 
-            const buttonDateString = this.toDateString(buttonDate);
+            const buttonDateString = DateUtil.toDateString(buttonDate);
 
             if (buttonDateString == this.selected) {
                 buttons[i].classList.add("selected");
@@ -78,9 +79,5 @@ export class DateSelector extends Component {
         this.selected = date;
         this._onSetDate(date);
         this.styleButtons(updateListeners);
-    }
-
-    private toDateString(date: Date): string {
-        return date.toISOString().split("T")[0];
     }
 }

@@ -3,7 +3,7 @@ import { Component } from "@slyce.dev/ridr";
 import FoodListTemplate from './foodListHeader.html?raw';
 import type {FoodListEntry} from "../foodList.ts";
 import {NutritionInfo} from "../../../../dto/nutritionInfo.ts";
-import {NumberUtil} from "../../../../util/numberUtil.ts";
+import {MathUtil} from "../../../../util/mathUtil.ts";
 
 export class FoodListHeader extends Component {
     static template = <string>FoodListTemplate;
@@ -52,10 +52,10 @@ export class FoodListHeader extends Component {
             totals.add(this.getEntryNutrition(entry));
         });
 
-        const roundKcal = NumberUtil.setPrecision(totals.calories, 0);
-        const roundCarbs = NumberUtil.setPrecision(totals.carbohydrates, 0);
-        const roundFat = NumberUtil.setPrecision(totals.fat, 0);
-        const roundProtein = NumberUtil.setPrecision(totals.protein, 0);
+        const roundKcal = MathUtil.setPrecision(totals.calories, 0);
+        const roundCarbs = MathUtil.setPrecision(totals.carbohydrates, 0);
+        const roundFat = MathUtil.setPrecision(totals.fat, 0);
+        const roundProtein = MathUtil.setPrecision(totals.protein, 0);
 
         this.kcalText!.textContent = `${roundKcal}kcal`;
         this.macrosText!.textContent = `C ${roundCarbs}g F ${roundFat}g P ${roundProtein}g`;

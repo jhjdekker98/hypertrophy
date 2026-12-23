@@ -1,4 +1,4 @@
-export type FormFieldType = 'text' | 'number';
+export type FormFieldType = 'text' | 'number' | 'date' | 'hidden';
 
 export interface FormField {
     type: FormFieldType;

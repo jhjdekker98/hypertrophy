@@ -27,24 +27,12 @@
             }
 
             button {
-                background: var(--col-bg-up1);
-                color: var(--col-text);
-                border: 1px solid var(--col-bg-up2);
-                border-radius: 8px;
                 padding: 0 0.75em;
-
-                &[disabled] {
-                    opacity: 0.33;
-                }
             }
         }
     }
 
-    button.addServingOption {
+    button {
         background: var(--col-bg-up2);
-        color: var(--col-text);
-        border: 1px solid var(--col-bg-up3);
-        border-radius: 8px;
-        padding: 1em;
     }
 }

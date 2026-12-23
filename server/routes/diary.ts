@@ -6,6 +6,7 @@ import type { IRecipeEntry } from '../../shared/dto/diary/recipeEntry';
 import type { ICreateFoodEntry } from '../../shared/dto/diary/createFoodEntry';
 import type { ICreateRecipeEntry } from '../../shared/dto/diary/createRecipeEntry';
 import type { IUpdateDiaryEntry } from '../../shared/dto/diary/updateDiaryEntry';
+import {DateUtil} from "../../shared/util/dateUtil";
 
 const router = Router();
 
@@ -197,7 +198,7 @@ router.get('/', (req, res) => {
     if (
         !/^\d{4}-\d{2}-\d{2}$/.test(date) ||
         !Number.isFinite(Date.parse(`${date}T00:00:00Z`)) ||
-        new Date(`${date}T00:00:00Z`).toISOString().slice(0, 10) !== date
+        DateUtil.toDateString(new Date(`${date}T00:00:00Z`)) !== date
     ) {
         res.status(400).json({
             error: 'Invalid or missing date. Expected YYYY-MM-DD.'

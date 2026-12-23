@@ -158,6 +158,7 @@ export class PaginatedTable<T extends object> extends Component {
         for (const pageNumber of this.getVisiblePages(currentPageNumber, totalPages)) {
             const button = document.createElement('button');
 
+            button.classList.add('button');
             button.type = 'button';
             button.textContent = String(pageNumber);
             button.disabled = pageNumber === currentPageNumber;

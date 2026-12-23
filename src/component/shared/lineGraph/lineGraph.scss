@@ -1,0 +1,74 @@
+.lineGraph {
+    position: relative;
+
+    .label {
+        position: absolute;
+        top: 1em;
+        left: 1em;
+
+        h2, h3 {
+            display: inline-block;
+            margin: 0;
+        }
+
+        h2 {
+            color: var(--col-accent);
+        }
+
+        h3 {
+            color: color-mix(var(--col-text) 75%, var(--col-bg-up3) 25%);
+        }
+    }
+
+    canvas#graphBg, canvas#graphFg {
+        position: absolute;
+        top: 2em;
+    }
+
+    canvas#graphFg {
+        -webkit-mask-image: linear-gradient(
+            90deg,
+            #000 0%,
+            #000 49%,
+            transparent 50%,
+            transparent 100%
+        );
+        mask-image: linear-gradient(
+            90deg,
+            #000 0%,
+            #000 49%,
+            transparent 50%,
+            transparent 100%
+        );
+
+        -webkit-mask-size: 215% 100%;
+        mask-size: 215% 100%;
+
+        -webkit-mask-position: 100% 0%;
+        mask-position: 100% 0%;
+
+        -webkit-mask-repeat: no-repeat;
+        mask-repeat: no-repeat;
+
+        animation: graphFgAnim 1.5s cubic-bezier(0.2, 1, 0.33, 1.05) forwards;
+    }
+
+    @keyframes graphFgAnim {
+        0% {
+            -webkit-mask-position: 100% 0%;
+            mask-position: 100% 0%;
+        }
+        100% {
+            -webkit-mask-position: 0% 0%;
+            mask-position: 0% 0%;
+        }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+        canvas#graphFg {
+            animation: none;
+            -webkit-mask-image: none;
+            mask-image: none;
+        }
+    }
+}

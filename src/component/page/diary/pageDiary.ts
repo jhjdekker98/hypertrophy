@@ -11,13 +11,14 @@ import type { IFoodEntry } from "../../../../shared/dto/diary/foodEntry.ts";
 import type { IRecipeEntry } from "../../../../shared/dto/diary/recipeEntry.ts";
 import {MealRepository} from "../../../db/mealRepo.ts";
 import {FoodListHeader} from "../../shared/foodList/foodListHeader/foodListHeader.ts";
+import {DateUtil} from "../../../../shared/util/dateUtil.ts";
 
 export class PageDiary extends Component {
     private static readonly MILLIS_PER_DAY = 86400000;
 
     static template = <string>PageDiaryTemplate;
 
-    private today: string = new Date().toISOString().split("T")[0];
+    private today: string = DateUtil.toDateString();
     private header?: FoodListHeader;
     private foodLists: Map<number, FoodList> = new Map<number, FoodList>();
 

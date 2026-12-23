@@ -1,0 +1,55 @@
+.progressGraphs {
+    display: flex;
+    flex-flow: column nowrap;
+    gap: 1em;
+    padding: 0 0 1em;
+
+    .periodSelector {
+        display: flex;
+        gap: 0.5rem;
+        background: var(--col-bg-up1);
+        padding: 1em;
+        position: sticky;
+
+        button {
+            &:not(.primary) {
+                background: var(--col-bg-up2);
+            }
+        }
+    }
+
+    .graphSection {
+        display: flex;
+        flex-flow: column nowrap;
+        gap: 1.5em;
+        position: relative;
+        width: 100vw;
+        overflow-x: scroll;
+        scroll-snap-type: x mandatory;
+
+        .graphParent {
+            position: absolute;
+            top: 0;
+            width: 100vw;
+            scroll-snap-align: start;
+
+            h4 {
+                color: color-mix(var(--col-text) 60%, var(--col-bg) 40%);
+                margin: 0 0 1em;
+                padding: 0 1em;
+            }
+
+            .graph {
+                background: var(--col-bg-up1);
+                border: 1px solid var(--col-bg-up2);
+                border-radius: 8px;
+                margin: 0 1em;
+                padding: 0 0.5em 0.75em;
+            }
+        }
+    }
+
+    .actions {
+        padding: 0 1em;
+    }
+}
