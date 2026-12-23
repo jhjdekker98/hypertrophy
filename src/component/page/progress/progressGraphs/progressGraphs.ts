@@ -170,7 +170,12 @@ export class ProgressGraphs extends Component {
 
     private countVolumeMeasurements(measurements: Measurements[]): {label: string, value: number}[] {
         let base = Measurements.minimal(-1, '');
-        measurements.forEach(m => base = { ...base, ...m });
+        measurements.forEach(m => {
+            Object.keys({...base, ...m}).map(key => {
+                // @ts-ignore
+                base[key] = m[key] || base[key];
+            });
+        });
 
         return [
             { label: 'Waist', value: base.waist_cm || 0 },
