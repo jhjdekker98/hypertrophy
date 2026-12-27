@@ -8,12 +8,15 @@ import {MeasurementsRepository} from "../../../../db/measurementsRepo.ts";
 import {MathUtil} from "../../../../util/mathUtil.ts";
 import {BarGraph} from "../../../shared/barGraph/barGraph.ts";
 import {PopupDateSelector} from "./popupDateSelector/popupDateSelector.ts";
+import {DiaryRepository} from "../../../../db/diaryRepo.ts";
+import {Constants} from "../../../../../shared/util/constants.ts";
 
 export class ProgressGraphs extends Component {
     private static readonly MS_PER_DAY = 86400000;
     private static readonly MS_PER_WEEK = ProgressGraphs.MS_PER_DAY * 7;
     private static readonly MS_PER_MONTH = ProgressGraphs.MS_PER_DAY * 30;
     private static readonly MS_PER_YEAR = ProgressGraphs.MS_PER_DAY * 365;
+    private static readonly MIN_MEASUREMENT_INTERVAL_DAYS = 7;
 
     static template = <string>ProgressGraphsTemplate;
 
@@ -156,7 +159,7 @@ export class ProgressGraphs extends Component {
         await this.bcGraph.mount();
 
         // Set up graph sections height and scroll
-        const graphSections = this.element!.querySelectorAll<HTMLDivElement>(".graphSection");
+        const graphSections = this.element!.querySelectorAll<HTMLDivElement>(".graphSection:not(.measures)");
         graphSections.forEach(gs => {
             const graphs = gs.querySelectorAll<HTMLDivElement>(".graphParent");
             if (graphs.length === 0) return;
@@ -166,6 +169,16 @@ export class ProgressGraphs extends Component {
                 graphs[i].style.left = `${i*100}%`;
             }
         });
+
+        // Set up top numbers (goals + TDEE)
+        const bfGoalDiv = this.element!.querySelector<HTMLDivElement>("div#bfgoal")!;
+        const lmGoalDiv = this.element!.querySelector<HTMLDivElement>("div#lmgoal")!;
+        const tdeeDiv = this.element!.querySelector<HTMLDivElement>("div#tdee")!;
+
+        // TODO: Implement retrieving and displaying BF% goal
+        // TODO: Implement retrieving and displaying LM goal
+        const tdee = await this.calculateTdee(measurements);
+        tdeeDiv.textContent = tdee === null ? "-" : tdee.toString() + " kcal";
     }
 
     private countVolumeMeasurements(measurements: Measurements[]): {label: string, value: number}[] {
@@ -188,5 +201,95 @@ export class ProgressGraphs extends Component {
             { label: 'Upper legs', value: base.upper_legs_cm || 0 },
             { label: 'Lower legs', value: base.lower_legs_cm || 0 },
         ];
+    }
+
+    private async calculateTdee(measurements: Measurements[]): Promise<number | null> {
+        // Only measurements containing both weight and body fat percentage can be used.
+        const bfMeasures = measurements.filter(m =>
+            m.body_fat_percentage !== null && m.weight_kg !== null
+        );
+        if (bfMeasures.length <= 1) return null;
+
+        // Build (t, E) points per contiguous segment: t = days since the very
+        // first measurement, E = cumulative net energy (intake minus energy
+        // stored in tissue) since the segment's first measurement. A segment
+        // ends at any interval whose intake is completely unknown (no logged
+        // days), because energy cannot be chained across it.
+        const origin = new Date(bfMeasures[0].measured_at);
+        const segments: { t: number; e: number }[][] = [[{ t: 0, e: 0 }]];
+        let cumulativeEnergy = 0;
+
+        for (let i = 1; i < bfMeasures.length; i++) {
+            const previous = bfMeasures[i - 1];
+            const current = bfMeasures[i];
+
+            const dayCount = DateUtil.msBetween(
+                new Date(previous.measured_at),
+                new Date(current.measured_at)
+            ) / ProgressGraphs.MS_PER_DAY;
+
+            // Logged intake between the two measurement days (inclusive start,
+            // exclusive end), calendar-day aligned on both boundaries.
+            const periodIntakes = await DiaryRepository.getTotalsBetween(
+                DateUtil.toDateString(new Date(previous.measured_at)),
+                DateUtil.toDateString(new Date(current.measured_at))
+            );
+            const loggedDays = periodIntakes.length;
+
+            if (loggedDays === 0) {
+                // Unknown intake: chain is broken. Start a new segment at this
+                // measurement with a fresh energy baseline.
+                segments.push([{ t: DateUtil.msBetween(origin, new Date(current.measured_at)) / ProgressGraphs.MS_PER_DAY, e: 0 }]);
+                cumulativeEnergy = 0;
+                continue;
+            }
+
+            // Unlogged days are assumed to match the average of the logged days
+            // in this interval, rather than being counted as zero.
+            const periodIntake = periodIntakes.reduce((sum, total) => sum + total.calories, 0)
+                / loggedDays * dayCount;
+
+            // Energy stored in tissue over the interval (signed).
+            const fatMassBefore = previous.weight_kg! * previous.body_fat_percentage! / 100;
+            const fatMassAfter = current.weight_kg! * current.body_fat_percentage! / 100;
+            const leanMassBefore = previous.weight_kg! - fatMassBefore;
+            const leanMassAfter = current.weight_kg! - fatMassAfter;
+            const energyStored =
+                (fatMassAfter - fatMassBefore) * Constants.KCAL_PER_KG_FAT_MASS +
+                (leanMassAfter - leanMassBefore) * Constants.KCAL_PER_KG_LEAN_MASS;
+
+            cumulativeEnergy += periodIntake - energyStored;
+
+            if (dayCount >= ProgressGraphs.MIN_MEASUREMENT_INTERVAL_DAYS) {
+                segments[segments.length - 1].push({
+                    t: DateUtil.msBetween(origin, new Date(current.measured_at)) / ProgressGraphs.MS_PER_DAY,
+                    e: cumulativeEnergy,
+                });
+            }
+        }
+
+        // Regress on the segment with the most points; ties go to the most
+        // recent segment, since that reflects current behavior best.
+        const points = segments.reduce((best, seg) =>
+            seg.length >= best.length ? seg : best
+        );
+        const totalDays = points[points.length - 1].t - points[0].t;
+        if (points.length <= 1 || totalDays <= 0) return null;
+
+        // Least-squares slope: TDEE = dE/dt.
+        const tMean = points.reduce((s, p) => s + p.t, 0) / points.length;
+        const eMean = points.reduce((s, p) => s + p.e, 0) / points.length;
+        let covariance = 0, variance = 0;
+        for (const p of points) {
+            covariance += (p.t - tMean) * (p.e - eMean);
+            variance += (p.t - tMean) ** 2;
+        }
+        if (variance === 0) return null;
+
+        const tdee = covariance / variance;
+
+        // Clamp to a plausible range so one bad measurement cannot produce absurd output.
+        const clamped = Math.min(Math.max(tdee, 1200), 6000);
+        return MathUtil.setPrecision(clamped, 0);
     }
 }

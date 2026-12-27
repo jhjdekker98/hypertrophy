@@ -14,4 +14,8 @@ export class DateUtil {
         if (!date) date = new Date();
         return date.toISOString().substring(0, 10);
     }
+
+    public static msBetween(a: Date, b: Date): number {
+        return b.getTime() - a.getTime();
+    }
 }

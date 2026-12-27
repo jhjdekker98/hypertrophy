@@ -27,6 +27,26 @@
         overflow-x: scroll;
         scroll-snap-type: x mandatory;
 
+        &.measures {
+            width: 100vw;
+            display: flex;
+            flex-flow: row nowrap;
+            gap: 0;
+
+            .graphParent {
+                position: initial;
+                width: auto;
+                flex: 1 1 100%;
+
+                .graph {
+                    display: flex;
+                    justify-content: center;
+                    align-items: center;
+                    padding: 0.5em;
+                }
+            }
+        }
+
         .graphParent {
             position: absolute;
             top: 0;

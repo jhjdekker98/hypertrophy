@@ -19,7 +19,8 @@ export class MeasurementsRepository {
         }
 
         const measurements = await response.json() as Measurements[];
-        return MeasurementsRepository.fillDates(measurements);
+        return MeasurementsRepository.fillDates(measurements)
+            .sort((a, b) => this.compareMeasurementDates(a, b));
     }
 
     public static async getDuring(start: string, end?: string): Promise<Measurements[]> {
@@ -38,7 +39,8 @@ export class MeasurementsRepository {
         }
 
         const measurements = await response.json() as Measurements[];
-        return MeasurementsRepository.fillDates(measurements, new Date(start), end ? new Date(end) : new Date());
+        return MeasurementsRepository.fillDates(measurements, new Date(start), end ? new Date(end) : new Date())
+            .sort((a, b) => this.compareMeasurementDates(a, b));
     }
 
     public static async create(data: RepositoryInput<Measurements>): Promise<number> {
@@ -75,5 +77,11 @@ export class MeasurementsRepository {
         }
 
         return result;
+    }
+
+    private static compareMeasurementDates(a: Measurements, b: Measurements): number {
+        const dateA = new Date(a.measured_at);
+        const dateB = new Date(b.measured_at);
+        return dateA.getTime() - dateB.getTime();
     }
 }
