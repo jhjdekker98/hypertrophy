@@ -52,6 +52,10 @@ export class ProgressTable extends Component {
     }
 
     private appendTableRow(measurements: Measurements): HTMLTableRowElement {
+        const dateIsLogged = Array.from(this.tableBody!.querySelectorAll("tr"))
+            .find(tr => tr.querySelector("td:first-child")?.textContent === measurements.measured_at);
+        if (dateIsLogged !== undefined) return dateIsLogged;
+
         const row = document.createElement("tr");
 
         const cellDate = document.createElement("td");
