@@ -179,6 +179,7 @@ export class ProgressGraphs extends Component {
         // TODO: Implement retrieving and displaying LM goal
         const tdee = await this.calculateTdee(measurements);
         tdeeDiv.textContent = tdee === null ? "-" : tdee.toString() + " kcal";
+        // TODO: Implement calculating and displaying TDEE 'certainty score'
     }
 
     private countVolumeMeasurements(measurements: Measurements[]): {label: string, value: number}[] {
