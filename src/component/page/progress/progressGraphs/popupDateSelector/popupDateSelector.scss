@@ -1,0 +1,45 @@
+.popupDateSelector {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: fit-content;
+    height: fit-content;
+    background: var(--col-bg-up2);
+    padding: 1em;
+    border-radius: 8px;
+    display: flex;
+    flex-flow: column nowrap;
+    align-items: center;
+    z-index: 999;
+
+    table {
+        width: fit-content;
+
+        tr {
+            td:first-child {
+                text-align: right;
+            }
+        }
+
+        input {
+            background: var(--col-bg-up3);
+            color: var(--col-text);
+            border: none;
+            padding: 4px;
+            border-radius: 4px;
+
+            &.error {
+                color: var(--col-error);
+            }
+        }
+    }
+
+    .buttons {
+        display: flex;
+        gap: 1em;
+
+        button:not(.primary) {
+            background: var(--col-bg-up3);
+        }
+    }
+}

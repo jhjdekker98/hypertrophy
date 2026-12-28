@@ -1,0 +1,37 @@
+.progressTable {
+    table {
+        position: relative;
+
+        tr {
+            th:first-child, td:first-child {
+                padding-left: 1em;
+            }
+            th:last-child, td:last-child {
+                padding-right: 1em;
+            }
+
+            th {
+                background: var(--col-bg-up1);
+                position: sticky;
+                top: 0;
+                z-index: 1;
+            }
+
+            td:nth-child(2) {
+                color: var(--col-accent);
+                font-weight: 900;
+            }
+        }
+    }
+
+    .editEntryOverlay {
+        position: fixed;
+        top: 0;
+        left: 0;
+        bottom: 0;
+        right: 0;
+        background: var(--col-bg-up1);
+        overscroll-behavior: none; /* prevent scrolling hidden elements behind */
+        z-index: 1;
+    }
+}

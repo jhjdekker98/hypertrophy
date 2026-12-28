@@ -23,6 +23,7 @@
   },
   "dependencies": {
     "@slyce.dev/ridr": "^0.0.4",
-    "barcode-detector": "^3.2.5"
+    "barcode-detector": "^3.2.5",
+    "chart.js": "^4.6.3"
   }
 }

@@ -7,7 +7,8 @@ export class Navbar extends Component {
     private static readonly SELECTOR_TO_ROUTE: { [k: string]: E_ROUTE } = {
         '#buttonHome': E_ROUTE.HOME,
         '#buttonDatabase': E_ROUTE.DATABASE,
-        '#buttonDiary': E_ROUTE.DIARY
+        '#buttonDiary': E_ROUTE.DIARY,
+        '#buttonProgress': E_ROUTE.PROGRESS
     };
 
     static template = <string>NavbarTemplate;

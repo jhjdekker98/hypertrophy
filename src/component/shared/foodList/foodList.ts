@@ -8,7 +8,6 @@ import { Food } from "../../../dto/food.ts";
 import { Recipe } from "../../../dto/recipe.ts";
 import type { IServingOption } from "../../../../shared/dto/servingOption.ts";
 import {FoodListInput} from "./foodListInput/foodListInput.ts";
-import {NumberUtil} from "../../../util/numberUtil.ts";
 import type {ServingOptionInput} from "../../../dto/servingOption.ts";
 import type {IMeal} from "../../../../shared/dto/diary/meal.ts";
 import {FoodListHeader} from "./foodListHeader/foodListHeader.ts";

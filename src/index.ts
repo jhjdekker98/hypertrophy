@@ -1,4 +1,4 @@
-import './index.css'
+import './index.scss'
 import {Navbar} from "./component/shared/navbar/navbar.ts";
 import {Router} from "./router/router.ts";
 import {ROUTES} from "./router/routes.ts";

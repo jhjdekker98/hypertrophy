@@ -73,16 +73,19 @@ export class RecipeData extends Component {
 
         const submitButton = document.createElement("button");
         submitButton.textContent = "Submit";
+        submitButton.classList.add("button", "primary", "p-big");
         submitButton.addEventListener("click", () => this.submitForm(recipeName.value, foodList, base.id, this.servingOptionEditor!.getOptions()));
         this.recipeFormButtons!.appendChild(submitButton);
 
         const cancelButton = document.createElement("button");
         cancelButton.textContent = "Cancel";
+        cancelButton.classList.add("button", "p-big");
         cancelButton.addEventListener("click", () => this.clearForm());
         this.recipeFormButtons!.appendChild(cancelButton);
 
         const removeButton = document.createElement("button");
         removeButton.textContent = "Remove";
+        removeButton.classList.add("button", "p-big");
         if (base.id) {
             removeButton.addEventListener("click", () => {
                 if (!confirm("Are you sure you want to delete this recipe?")) return;

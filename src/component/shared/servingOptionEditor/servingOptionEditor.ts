@@ -76,6 +76,7 @@ export class ServingOptionEditor extends Component {
             });
 
             const removeButton = document.createElement("button");
+            removeButton.classList.add("button");
             removeButton.type = "button";
             removeButton.textContent = "Remove";
             removeButton.disabled = index === 0;

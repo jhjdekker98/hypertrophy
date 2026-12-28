@@ -60,7 +60,7 @@ export class PageDatabase extends Component {
         this.element!.querySelectorAll<HTMLDivElement>(".tab").forEach(e => e.hidden = true);
         tabElem.hidden = false;
 
-        this.element!.querySelectorAll<HTMLDivElement>(".tabs button").forEach(e => e.classList.remove("active"));
-        buttonElem.classList.add("active");
+        this.element!.querySelectorAll<HTMLDivElement>(".tabs button").forEach(e => e.classList.remove("primary"));
+        buttonElem.classList.add("primary");
     }
 }

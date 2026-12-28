@@ -6,6 +6,8 @@ import type { IRecipeEntry } from '../../shared/dto/diary/recipeEntry';
 import type { ICreateFoodEntry } from '../../shared/dto/diary/createFoodEntry';
 import type { ICreateRecipeEntry } from '../../shared/dto/diary/createRecipeEntry';
 import type { IUpdateDiaryEntry } from '../../shared/dto/diary/updateDiaryEntry';
+import {DateUtil} from "../../shared/util/dateUtil";
+import type {IDiaryDailyTotal} from "../../shared/dto/diary/diaryDailyTotal";
 
 const router = Router();
 
@@ -197,7 +199,7 @@ router.get('/', (req, res) => {
     if (
         !/^\d{4}-\d{2}-\d{2}$/.test(date) ||
         !Number.isFinite(Date.parse(`${date}T00:00:00Z`)) ||
-        new Date(`${date}T00:00:00Z`).toISOString().slice(0, 10) !== date
+        DateUtil.toDateString(new Date(`${date}T00:00:00Z`)) !== date
     ) {
         res.status(400).json({
             error: 'Invalid or missing date. Expected YYYY-MM-DD.'
@@ -232,6 +234,124 @@ router.get('/', (req, res) => {
     );
 
     res.json(entries);
+});
+
+router.get('/total', (req, res) => {
+    const start = req.query.start ? String(req.query.start) : null;
+    const end = req.query.end ? String(req.query.end) : null;
+
+    // Validate YYYY-MM-DD and reject invalid calendar dates.
+    if (start && (
+        !/^\d{4}-\d{2}-\d{2}$/.test(start) ||
+        !Number.isFinite(Date.parse(`${start}T00:00:00Z`)) ||
+        DateUtil.toDateString(new Date(`${start}T00:00:00Z`)) !== start
+    )) {
+        res.status(400).json({
+            error: 'Invalid start date. Expected YYYY-MM-DD.'
+        });
+        return;
+    }
+
+    if (end && (
+        !/^\d{4}-\d{2}-\d{2}$/.test(end) ||
+        !Number.isFinite(Date.parse(`${end}T00:00:00Z`)) ||
+        DateUtil.toDateString(new Date(`${end}T00:00:00Z`)) !== end
+    )) {
+        res.status(400).json({
+            error: 'Invalid end date. Expected YYYY-MM-DD.'
+        });
+        return;
+    }
+
+    if (start && end && start > end) {
+        res.status(400).json({
+            error: 'Start date must not be later than end date.'
+        });
+        return;
+    }
+
+    const dateFilter = ` WHERE (@start IS NULL OR date(entry.logged_at) >= @start)
+                         AND (@end IS NULL OR date(entry.logged_at) <= @end)`;
+
+    const query = `
+        WITH entries AS (
+            SELECT
+                logged_at,
+                calories,
+                protein,
+                carbohydrates,
+                fat,
+                saturated_fat,
+                cholesterol,
+                sodium,
+                fibers,
+                sugars,
+                vit_a,
+                vit_c,
+                vit_d,
+                calcium,
+                iron,
+                potassium
+            FROM (
+                ${FOOD_ENTRY_QUERY}
+            )
+            WHERE (@start IS NULL OR date(logged_at) >= @start)
+              AND (@end IS NULL OR date(logged_at) <= @end)
+    
+            UNION ALL
+    
+            SELECT
+                logged_at,
+                calories,
+                protein,
+                carbohydrates,
+                fat,
+                saturated_fat,
+                cholesterol,
+                sodium,
+                fibers,
+                sugars,
+                vit_a,
+                vit_c,
+                vit_d,
+                calcium,
+                iron,
+                potassium
+            FROM (
+                ${RECIPE_ENTRY_QUERY}
+                GROUP BY entry.id
+            )
+            WHERE (@start IS NULL OR date(logged_at) >= @start)
+              AND (@end IS NULL OR date(logged_at) <= @end)
+        )
+    
+        SELECT
+            date(logged_at) AS date,
+    
+            SUM(calories) AS calories,
+            SUM(protein) AS protein,
+            SUM(carbohydrates) AS carbohydrates,
+            SUM(fat) AS fat,
+    
+            SUM(saturated_fat) AS saturated_fat,
+            SUM(cholesterol) AS cholesterol,
+            SUM(sodium) AS sodium,
+            SUM(fibers) AS fibers,
+            SUM(sugars) AS sugars,
+            SUM(vit_a) AS vit_a,
+            SUM(vit_c) AS vit_c,
+            SUM(vit_d) AS vit_d,
+            SUM(calcium) AS calcium,
+            SUM(iron) AS iron,
+            SUM(potassium) AS potassium
+    
+        FROM entries
+        GROUP BY date(logged_at)
+        ORDER BY date(logged_at)
+    `;
+
+    const totals = db.prepare(query).all({ start, end }) as IDiaryDailyTotal[];
+    res.json(totals);
 });
 
 router.post('/food', (req, res) => {

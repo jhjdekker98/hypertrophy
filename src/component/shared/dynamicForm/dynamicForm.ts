@@ -2,7 +2,7 @@ import './dynamicForm.scss';
 import {Component} from "@slyce.dev/ridr";
 import DynamicFormTemplate from './dynamicForm.html?raw';
 import type {FormField, FormSchema} from "../../../util/formSchema.ts";
-import {NumberUtil} from "../../../util/numberUtil.ts";
+import {MathUtil} from "../../../util/mathUtil.ts";
 
 export class DynamicForm<T> extends Component {
     static template = <string>DynamicFormTemplate;
@@ -16,7 +16,7 @@ export class DynamicForm<T> extends Component {
         private readonly schema: FormSchema<T>,
         private readonly onSubmit: (data: Partial<T>) => void | Promise<void>,
         private readonly onCancel?: () => void,
-        private readonly onRemove?: () => void
+        private readonly onRemove?: () => void | Promise<void>
     ) {
         super(parent);
     }
@@ -34,6 +34,7 @@ export class DynamicForm<T> extends Component {
         }
 
         const submitButton = document.createElement('button');
+        submitButton.classList.add("button", "primary", "p-big");
         submitButton.type = 'submit';
         submitButton.textContent = 'Submit';
 
@@ -63,6 +64,7 @@ export class DynamicForm<T> extends Component {
 
 
         const cancelButton = document.createElement('button');
+        cancelButton.classList.add("button", "p-big");
         cancelButton.type = 'button';
         cancelButton.textContent = 'Cancel';
         cancelButton.addEventListener("click", () => {
@@ -73,6 +75,7 @@ export class DynamicForm<T> extends Component {
 
 
         const removeButton = document.createElement("button");
+        removeButton.classList.add("button", "p-big");
         removeButton.type = 'button';
         removeButton.textContent = "Remove";
         if (this.onRemove) {
@@ -112,7 +115,7 @@ export class DynamicForm<T> extends Component {
             }
 
             if (input.type === 'number') {
-                const num = NumberUtil.setPrecision(Number(value));
+                const num = MathUtil.setPrecision(Number(value));
                 input.value = String(num);
             } else {
                 input.value = String(value);

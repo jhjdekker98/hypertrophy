@@ -2,7 +2,7 @@ import './foodListInput.scss';
 import { Component } from "@slyce.dev/ridr";
 import FoodListInputTemplate from './foodListInput.html?raw';
 import type { IServingOption } from "../../../../../shared/dto/servingOption.ts";
-import {NumberUtil} from "../../../../util/numberUtil.ts";
+import {MathUtil} from "../../../../util/mathUtil.ts";
 
 export interface FoodListInputOptions {
     quantity?: number;
@@ -105,7 +105,7 @@ export class FoodListInput extends Component {
         const servingMultiplier = this.selectedServingOption?.default_servings_per_option ?? 0;
 
         this.foodListInputKcal!.textContent =
-            NumberUtil.setPrecision(this.kcalPerReferenceServing * servingMultiplier * this.quantity, 2) + "kcal";
+            MathUtil.setPrecision(this.kcalPerReferenceServing * servingMultiplier * this.quantity, 2) + "kcal";
 
         if (this.portionSubmit) {
             this.portionSubmit.disabled = this.quantity <= 0 || !this.selectedServingOption;
